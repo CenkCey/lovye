@@ -91,7 +91,7 @@ export class Store {
     const saved: Saved = {
       secret: canProtect ? safeStorage.encryptString(secret).toString('base64') : secret,
       protected: canProtect,
-      name: hostname(),
+      name: hostname().replace(/\.local$/i, ''),
       port: DEFAULT_PORT,
       internet: true,
       turn: null,

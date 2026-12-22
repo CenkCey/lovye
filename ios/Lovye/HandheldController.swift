@@ -8,7 +8,7 @@ final class HandheldController: UIViewController, WKNavigationDelegate, WKUIDele
     private let shell = Shell()
     private var webView: WKWebView!
     private var pendingLink: String?
-    private var isLoaded = false
+    private var isReady = false
 
     override var prefersStatusBarHidden: Bool { true }
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .landscape }
@@ -49,28 +49,23 @@ final class HandheldController: UIViewController, WKNavigationDelegate, WKUIDele
     func open(_ url: URL) {
         guard url.scheme == "lovye" else { return }
         pendingLink = url.absoluteString
-        deliverLink()
+        if isReady { deliverLink() }
     }
 
     private func load() {
-        isLoaded = false
+        isReady = false
         webView.load(URLRequest(url: URL(string: "\(BundleFiles.scheme)://app/index.html")!))
     }
 
-    private func deliverLink() {
-        guard isLoaded, let link = pendingLink else { return }
-        pendingLink = nil
-        webView.callAsyncJavaScript(
-            "for (let i = 0; i < 50 && !window.lovyeOpen; i++) await new Promise(r => setTimeout(r, 100)); window.lovyeOpen?.(link)",
-            arguments: ["link": link],
-            in: nil,
-            in: .page
-        )
+    func takeLink() -> String? {
+        isReady = true
+        defer { pendingLink = nil }
+        return pendingLink
     }
 
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        isLoaded = true
-        deliverLink()
+    private func deliverLink() {
+        guard let link = takeLink() else { return }
+        webView.callAsyncJavaScript("window.lovyeOpen(link)", arguments: ["link": link], in: nil, in: .page)
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {

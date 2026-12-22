@@ -1,4 +1,5 @@
 import LocalAuthentication
+import OSLog
 import UIKit
 import WebKit
 
@@ -6,6 +7,7 @@ import WebKit
 final class Shell: NSObject, WKScriptMessageHandlerWithReply {
     weak var presenter: HandheldController?
 
+    private let logger = Logger(subsystem: "dev.cenkcey.lovye", category: "web")
     private let vault = Vault()
     private let downloads = Downloads()
     private let selection = UISelectionFeedbackGenerator()
@@ -37,6 +39,10 @@ final class Shell: NSObject, WKScriptMessageHandlerWithReply {
             return try vault.read(text("key"))
         case "write":
             try vault.write(body["value"] as? String, for: text("key"))
+        case "link":
+            return presenter?.takeLink()
+        case "log":
+            logger.error("\(text("text"), privacy: .public)")
         case "device":
             return UIDevice.current.name
         case "unlock":

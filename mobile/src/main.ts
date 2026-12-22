@@ -8,7 +8,7 @@ import { applyLook, h, type Source } from '@lovye/ui'
 import { Flow } from './flow.ts'
 import { leagueCard } from './league-card.ts'
 import { Link } from './link.ts'
-import { feel, isNative, loadComputers, loadIdentity, loadLock, saveLock, scanCode, unlock } from './native.ts'
+import { feel, isNative, loadComputers, loadIdentity, loadLock, reportProblems, saveLock, scanCode, unlock, waitingLink } from './native.ts'
 import { Rail } from './rail.ts'
 import { Typing } from './typing.ts'
 import type { Context, Key, Mode } from './modes/mode.ts'
@@ -27,6 +27,8 @@ declare global {
     lovyeOpen?(link: string): void
   }
 }
+
+reportProblems()
 
 const modes: Mode[] = [home(), surface(), keyboard(), terminal(), screen(), windows(), files(), sound(), system()]
 
@@ -273,4 +275,5 @@ app.append(rail.element, head, stage, keys, flow.element, typing.element, toast,
 rail.show(link.design.look.modes, current)
 link.use((await loadComputers())[0] ?? null)
 window.lovyeOpen = (code) => void pairWith(code)
+void waitingLink().then(pairWith)
 if (isLocked) void tryUnlock()

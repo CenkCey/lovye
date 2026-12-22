@@ -25,6 +25,14 @@ export const isNative = shell !== undefined
 
 const ask = <T>(name: string, data: Record<string, unknown> = {}): Promise<T> => shell!.postMessage({ name, ...data }) as Promise<T>
 
+export function reportProblems() {
+  if (!shell) return
+  window.addEventListener('error', (event) => void ask('log', { text: `${event.message} ${event.filename}:${event.lineno}` }))
+  window.addEventListener('unhandledrejection', (event) => void ask('log', { text: String(event.reason) }))
+}
+
+export const waitingLink = (): Promise<string | null> => (shell ? ask<string | null>('link') : Promise.resolve(null))
+
 export function feel(kind: Feel) {
   if (shell) void ask('feel', { kind })
   else if (kind !== 'tick') navigator.vibrate?.(8)

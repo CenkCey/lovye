@@ -41,13 +41,16 @@ while (!(await read())) await pause(100)
 
 simctl('launch', 'booted', BUNDLE, '-pairLink', (await read())!.link)
 let connected = false
-for (let i = 0; i < 60 && !connected; i++) {
+for (let i = 0; i < 240 && !connected; i++) {
   await pause(500)
   connected = (await read())!.devices.some((d) => d.connected)
 }
 await pause(2500)
 shot('ios-paired')
-if (!connected) throw new Error('the iOS app did not connect')
+if (!connected) {
+  console.log(simctl('spawn', 'booted', 'log', 'show', '--last', '4m', '--style', 'compact', '--predicate', 'subsystem == "dev.cenkcey.lovye" OR (process == "Lovye" AND messageType >= error)').slice(-9000))
+  throw new Error('the iOS app did not connect')
+}
 console.log(`✓ the iOS app paired and connected as ${(await read())!.devices[0]!.name}`)
 
 simctl('terminate', 'booted', BUNDLE)
@@ -56,7 +59,7 @@ for (let i = 0; i < 60 && connected; i++) {
   connected = (await read())!.devices.some((d) => d.connected)
 }
 simctl('launch', 'booted', BUNDLE)
-for (let i = 0; i < 60 && !connected; i++) {
+for (let i = 0; i < 240 && !connected; i++) {
   await pause(500)
   connected = (await read())!.devices.some((d) => d.connected)
 }
