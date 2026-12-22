@@ -6,8 +6,7 @@ import koffi from 'koffi'
 import type { Input, NowPlaying, PowerAction, ProcessInfo, Volume } from '@lovye/shared'
 import type { Desk, RawWindow, Rect, Sound } from './desk.ts'
 import { Helper } from './helper.ts'
-import { INPUT_SIZE, inputPackets, keyPacket, movePacket, placePacket } from './input-packet.ts'
-import { MODIFIER_KEYS } from './keys.ts'
+import { INPUT_SIZE, inputPackets, movePacket, placePacket } from './input-packet.ts'
 
 const user32 = koffi.load('user32.dll')
 const kernel32 = koffi.load('kernel32.dll')
@@ -202,7 +201,24 @@ function bitmapToDataUrl(bitmap: number): string {
   const dc = GetDC(0)
   const lines = GetDIBits(dc, bitmap, 0, height, bits, header, 0)
   ReleaseDC(0, dc)
-  return lines ? nativeImage.createFromBitmap(bits, { width, height }).toDataURL() : ''
+  if (!lines) return ''
+  const image = nativeImage.createFromBitmap(bits, { width, height })
+  const visible = visibleArea(bits, width, height)
+  return (visible ? image.crop(visible) : image).toDataURL()
+}
+
+function visibleArea(bits: Buffer, width: number, height: number): Rect | null {
+  let [left, top, right, bottom] = [width, height, -1, -1]
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (bits[(y * width + x) * 4 + 3] === 0) continue
+      left = Math.min(left, x)
+      right = Math.max(right, x)
+      top = Math.min(top, y)
+      bottom = Math.max(bottom, y)
+    }
+  }
+  return right < 0 ? null : { x: left, y: top, width: right - left + 1, height: bottom - top + 1 }
 }
 
 function eachMonitor(use: (handle: bigint, minimum: number, current: number, maximum: number) => void) {
@@ -289,7 +305,7 @@ export class WindowsDesk implements Desk {
     else if (action === 'maximize') ShowWindow(hwnd, IsZoomed(hwnd) ? 9 : 3)
     if (action === 'focus' || action === 'maximize') {
       if (IsIconic(hwnd)) ShowWindow(hwnd, 9)
-      send([keyPacket(MODIFIER_KEYS.alt, true, scan), keyPacket(MODIFIER_KEYS.alt, false, scan)])
+      send([Buffer.alloc(INPUT_SIZE)])
       SetForegroundWindow(hwnd)
     }
   }
