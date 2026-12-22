@@ -10,7 +10,7 @@
   --signal: #f5c431;
   --guard: #d5402f;
   --u: calc(min(100vh, 430px) / 393);
-  --dial: calc(var(--u) * 344);
+  --dial: calc(var(--u) * 349);
 }
 
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }

@@ -100,7 +100,10 @@ phone.on('dialog', (dialog) => (prompts.length ? dialog.accept(prompts.shift()) 
 
 const shot = (name: string) => phone.screenshot({ path: join(shots, `${name}.png`) })
 const online = () => phone.waitForSelector('#app[data-state="online"]', { timeout: 30_000 })
-const pairWith = (link: string) => phone.evaluate((code) => window.lovyeOpen!(code), link)
+const pairWith = async (link: string) => {
+  await phone.waitForFunction(() => window.lovyeOpen)
+  await phone.evaluate((code) => window.lovyeOpen!(code), link)
+}
 const say = (text: string) => phone.waitForSelector(`text=${text}`, { timeout: 15_000 })
 const strip = (label: string) => phone.click(`.strip button:text-is("${label}")`)
 
@@ -198,6 +201,7 @@ try {
     const page = await other.newPage()
     await page.goto(webUrl)
     await page.waitForSelector('text=Bilgisayarını eşle')
+    await page.waitForFunction(() => window.lovyeOpen)
     await page.evaluate((code) => window.lovyeOpen!(code), first)
     await page.waitForSelector('text=Eşleme geçersiz')
     await other.close()
