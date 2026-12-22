@@ -1,0 +1,81 @@
+{
+  "name": "lovye-desktop",
+  "productName": "Lövye",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Windows companion for the Lövye handheld",
+  "author": "CenkCey",
+  "license": "MIT",
+  "main": "dist/main.cjs",
+  "dependencies": {
+    "koffi": "^3.5.1",
+    "node-pty": "^1.1.0",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@fontsource-variable/overpass": "^5.3.1",
+    "@types/qrcode": "^1.5.6",
+    "@types/ws": "^8.18.2",
+    "aedes": "^2.1.0",
+    "electron": "45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "qrcode": "^1.5.4"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node build.mjs && electron .",
+    "dist": "node build.mjs && electron-builder --win --publish never"
+  },
+  "build": {
+    "appId": "dev.cenkcey.lovye",
+    "productName": "Lovye",
+    "copyright": "© 2026 CenkCey",
+    "files": [
+      "dist/**",
+      "package.json",
+      "!**/*.pdb",
+      "!**/*.map",
+      "!**/node-pty/{deps,src,scripts,build,node-addon-api,third_party}/**",
+      "!**/node-pty/prebuilds/{darwin-*,win32-arm64}/**",
+      "!**/node-addon-api/**",
+      "!**/koffi/{src,doc,vendor}/**"
+    ],
+    "asarUnpack": [
+      "**/node-pty/**",
+      "**/koffi/**",
+      "**/@koromix/**"
+    ],
+    "npmRebuild": false,
+    "electronLanguages": [
+      "tr",
+      "en-US"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.png",
+      "artifactName": "Lovye-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": false,
+      "shortcutName": "Lövye",
+      "include": "installer.nsh",
+      "installerLanguages": [
+        "tr_TR",
+        "en_US"
+      ]
+    },
+    "directories": {
+      "output": "dist-installer"
+    }
+  }
+}

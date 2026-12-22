@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:" />
+    <title>Lövye</title>
+    <link rel="stylesheet" href="panel.css" />
+    <script src="panel.js" defer></script>
+  </head>
+  <body>
+    <header><span class="name">Lövye</span><span id="status" role="status"></span></header>
+    <main>
+      <section class="pair" aria-label="Eşleme kodu">
+        <div class="port">
+          <svg id="ring" viewBox="0 0 320 320" aria-hidden="true"></svg>
+          <div id="code" role="img" aria-label="Eşleme QR kodu"></div>
+        </div>
+        <button id="renew" type="button">Kodu yenile</button>
+      </section>
+      <section class="side">
+        <div id="guide">
+          <h1>Telefonunu eşle</h1>
+          <p>iPhone’da Lövye’yi aç, <b>Kodu tara</b>’ya dokun ve kamerayı soldaki koda tut. Kod tek kullanımlıktır.</p>
+        </div>
+        <div id="paired" hidden>
+          <h1>Eşlenen telefonlar</h1>
+          <ul id="devices"></ul>
+        </div>
+        <div class="switches">
+          <label><span><b>Wi‑Fi dışından erişim</b><small id="internet-note"></small></span><input id="internet" type="checkbox" role="switch" /></label>
+          <label><span><b>Windows ile başlat</b><small>Pencere açılmadan sistem tepsisinde bekler</small></span><input id="autostart" type="checkbox" role="switch" /></label>
+          <details name="more">
+            <summary>League maçları için Telegram bildirimi</summary>
+            <form id="telegram">
+              <input name="token" type="password" placeholder="BotFather’dan aldığın bot anahtarı" aria-label="Bot anahtarı" autocomplete="off" />
+              <small id="telegram-note"></small>
+              <button type="submit">Kaydet</button>
+            </form>
+          </details>
+          <details name="more">
+            <summary>Zor ağlar için aktarma sunucusu</summary>
+            <form id="turn">
+              <input name="urls" placeholder="turn:sunucu.adresi:3478" aria-label="TURN adresi" spellcheck="false" />
+              <input name="username" placeholder="Kullanıcı adı" aria-label="Kullanıcı adı" autocomplete="off" />
+              <input name="credential" type="password" placeholder="Parola" aria-label="Parola" autocomplete="off" />
+              <button type="submit">Kaydet</button>
+            </form>
+          </details>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

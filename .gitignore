@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dist-installer/
+ios/Web/
+e2e/shots/
+xcuserdata/
+*.xcuserstate
+DerivedData/
+/build/
+.DS_Store
+.env*
+*.p12
+*.mobileprovision
+*.log
