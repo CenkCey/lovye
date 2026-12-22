@@ -1,0 +1,122 @@
+name: Import
+
+on:
+  push:
+    branches: [import]
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.mode.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: mode
+        run: echo "mode=$(tar xzOf source.tgz MODE)" >> "$GITHUB_OUTPUT"
+
+  probe:
+    needs: plan
+    if: needs.plan.outputs.mode == 'probe'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - run: tar xzf source.tgz && git add -f package-lock.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run android:sync
+      - name: Build the APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          LOVYE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            export LOVYE_KEYSTORE="$RUNNER_TEMP/release.jks"
+          fi
+          mkdir -p e2e/shots && ./android/gradlew -p android --no-daemon assembleRelease 2>&1 | tee e2e/shots/gradle.txt; test ${PIPESTATUS[0]} = 0
+          cp android/app/build/outputs/apk/release/app-release.apk "Lovye-$(node -p "require('./package.json').version").apk"
+      - name: Allow hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - run: npm run build -w desktop
+      - name: Pair the app in an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: xvfb-run -a node e2e/android.ts Lovye-*.apk > e2e/shots/probe.txt 2>&1
+      - if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p e2e/shots && cd e2e/shots
+          ls -la ../../Lovye-*.apk > apk.txt || true
+          git init -q -b ci-results
+          git -c user.name=ci -c user.email=ci@localhost add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "Probe android"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "ci-results:probe-android"
+
+  import:
+    needs: plan
+    if: needs.plan.outputs.mode != 'probe'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          path: main
+          fetch-depth: 0
+      - uses: actions/checkout@v5
+        with:
+          path: source
+      - name: Copy the source to main
+        working-directory: main
+        run: |
+          git ls-files -z -- . ':!.github' | xargs -0 -r rm -f
+          tar xzf ../source/source.tgz
+          git config user.name "$(sed -n 1p AUTHOR)"
+          git config user.email "$(sed -n 2p AUTHOR)"
+          rm AUTHOR MODE
+          mv MESSAGE /tmp/message
+          git add -A
+          git commit -F /tmp/message
+          git push origin main
+      - name: Build and collect the results
+        run: |
+          gh workflow run build.yml --ref main
+          sleep 15
+          run=$(gh run list --workflow build.yml --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId')
+          gh run watch "$run" --interval 20 >/dev/null || true
+          mkdir results && cd results
+          gh run view "$run" > summary.txt
+          gh run view "$run" --log | grep -E '✓|✗|video |volume |gpu |passed|rror|not ok' | tail -300 > notable.txt || true
+          gh run view "$run" --log-failed | tail -400 > failed.txt || true
+          gh run download "$run" --name windows-screenshots --dir windows || true
+          gh run download "$run" --name iphone-screenshots --dir iphone || true
+          gh run download "$run" --name android-screenshots --dir android || true
+          git init -q -b ci-results
+          git -c user.name=ci -c user.email=ci@localhost add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "CI results"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GH_REPO}.git" ci-results
