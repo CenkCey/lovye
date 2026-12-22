@@ -39,7 +39,8 @@
       "!**/node-pty/{deps,src,scripts,build,node-addon-api,third_party}/**",
       "!**/node-pty/prebuilds/{darwin-*,win32-arm64}/**",
       "!**/node-addon-api/**",
-      "!**/koffi/{src,doc,vendor}/**"
+      "!**/koffi/{doc,vendor}/**",
+      "!**/koffi/src/**/*.{cc,hh,h,S,asm,inc,cpp,c}"
     ],
     "asarUnpack": [
       "**/node-pty/**",
