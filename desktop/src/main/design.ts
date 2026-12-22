@@ -2,27 +2,26 @@ import { spawn } from 'node:child_process'
 import { stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { shell } from 'electron'
-import type { Deck } from '@lovye/shared'
-import { DEFAULT_DECK, checkDeck, webAddress } from './deck-rules.ts'
+import { DEFAULT_DESIGN, checkDesign, webAddress, type Design } from '@lovye/shared'
 import type { Store } from './store.ts'
 
-export class DeckStore {
+export class DesignStore {
   private store: Store
-  private onChange: (deck: Deck) => void
+  private onChange: (design: Design) => void
 
-  constructor(store: Store, onChange: (deck: Deck) => void) {
+  constructor(store: Store, onChange: (design: Design) => void) {
     this.store = store
     this.onChange = onChange
   }
 
-  get(): Deck {
-    return this.store.deck ?? DEFAULT_DECK
+  get(): Design {
+    return this.store.design ?? DEFAULT_DESIGN
   }
 
   set(value: unknown) {
-    const deck = checkDeck(value)
-    this.store.update({ deck })
-    this.onChange(deck)
+    const design = checkDesign(value)
+    this.store.update({ design })
+    this.onChange(design)
   }
 }
 

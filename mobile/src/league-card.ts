@@ -1,20 +1,19 @@
 import type { League } from '@lovye/shared'
-import { h, s } from './dom.ts'
+import { h } from '@lovye/ui'
 import type { Link } from './link.ts'
 import { feel } from './native.ts'
 
-const TICKS = 48
 const HOLD = 2500
 
 export function leagueCard(link: Link): HTMLElement {
   const title = h('h1', {})
   const note = h('p', {})
   const number = h('output', {})
-  const ticks = Array.from({ length: TICKS }, (_, i) => s('line', { y1: -92, y2: i % 4 === 0 ? -74 : -80, transform: `rotate(${(i * 360) / TICKS})` }))
+  const time = h('i', {})
   const accept = h('button', { type: 'button', className: 'accept' }, 'Kabul et')
   const decline = h('button', { type: 'button', className: 'decline' }, 'Reddet')
   const card = h('div', { className: 'league', role: 'alertdialog', hidden: true, aria: { label: 'League of Legends maçı' } },
-    h('div', { className: 'countdown' }, s('svg', { viewBox: '-100 -100 200 200' }, ...ticks) as unknown as Node, number),
+    h('div', { className: 'countdown glass' }, time, number),
     h('div', {}, title, note, h('div', { className: 'answers' }, accept, decline)))
 
   let id = ''
@@ -27,7 +26,7 @@ export function leagueCard(link: Link): HTMLElement {
   const draw = () => {
     const left = Math.max(0, (deadline - Date.now()) / 1000)
     number.textContent = String(Math.ceil(left))
-    ticks.forEach((tick, i) => tick.classList.toggle('lit', i / TICKS < left / total))
+    time.style.height = `${(left / total) * 100}%`
   }
   const finish = (heading: string, detail: string) => {
     if (!id) return

@@ -18,6 +18,7 @@ export class PreviewDesk implements Desk {
   readonly log: unknown[] = []
   private open = WINDOWS.map((w) => ({ ...w }))
   private light = 0.7
+  private moved = { received: 0, sent: 0 }
   private mixer: Sound[] = [
     { pid: 900_002, path: '', name: 'Müzik', level: 0.8, muted: false },
     { pid: 900_000, path: '', name: 'Sunum', level: 0.55, muted: false },
@@ -87,6 +88,16 @@ export class PreviewDesk implements Desk {
   }
   power(action: PowerAction) {
     this.log.push({ t: 'power', action })
+  }
+  graphicsLoad() {
+    const t = Date.now() / 1000
+    return 0.42 + Math.sin(t / 5) * 0.16 + Math.sin(t * 1.3) * 0.06
+  }
+  traffic() {
+    const t = Date.now() / 1000
+    this.moved.received += 1_400_000 + Math.sin(t / 3) * 900_000 + Math.sin(t * 1.7) * 300_000
+    this.moved.sent += 260_000 + Math.sin(t / 4) * 160_000
+    return { ...this.moved }
   }
   battery() {
     return { level: null, charging: false }

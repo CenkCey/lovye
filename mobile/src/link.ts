@@ -1,5 +1,7 @@
 import {
   BROKERS,
+  DEFAULT_DESIGN,
+  checkDesign,
   FILE_CHUNK,
   MqttLink,
   POINTER_MOVE,
@@ -22,7 +24,7 @@ import {
   type Answer,
   type Args,
   type FileLabel,
-  type Deck,
+  type Design,
   type FileNote,
   type League,
   type Input,
@@ -34,7 +36,7 @@ import {
   type ToDevice,
   type ToHost,
 } from '@lovye/shared'
-import { deviceName, forgetComputer, saveComputer, saveFile, type Computer } from './native.ts'
+import { deviceName, forgetComputer, loadDesign, saveComputer, saveDesign, saveFile, type Computer } from './native.ts'
 
 const LAN_GATHER = 120
 const SIGNAL_LIMIT = 9000
@@ -62,7 +64,7 @@ interface LinkEvents {
   exit: { id: string }
   video: MediaStream
   league: League | null
-  deck: Deck
+  design: Design
 }
 
 type Listener<T> = (value: T) => void
@@ -77,6 +79,7 @@ export class Link {
   route: Route = 'local'
   latency = 0
   computer: Computer | null = null
+  design: Design = DEFAULT_DESIGN
 
   private identity: KeyPair
   private pc?: RTCPeerConnection
@@ -111,6 +114,22 @@ export class Link {
     this.state = state
     this.problem = problem
     this.emit('state', undefined)
+  }
+
+  async restoreDesign() {
+    const saved = await loadDesign()
+    if (!saved) return
+    try {
+      this.design = checkDesign(JSON.parse(saved))
+    } catch {
+      this.design = DEFAULT_DESIGN
+    }
+  }
+
+  receiveDesign(design: Design) {
+    this.design = design
+    void saveDesign(JSON.stringify(design))
+    this.emit('design', design)
   }
 
   use(computer: Computer | null) {
@@ -316,6 +335,7 @@ export class Link {
       if (performance.now() - this.lastPong > PING_LOST) this.lost('Bilgisayar yanıt vermiyor.')
       else this.ping()
     }, PING_EVERY)
+    this.call('design.get').then((design) => this.receiveDesign(design), () => undefined)
     this.become('online')
   }
 
@@ -347,7 +367,7 @@ export class Link {
     } else if (message.t === 'output') this.emit('output', message)
     else if (message.t === 'exit') this.emit('exit', message)
     else if (message.t === 'league') this.emit('league', message.league)
-    else if (message.t === 'deck') this.emit('deck', message.deck)
+    else if (message.t === 'design') this.receiveDesign(message.design)
     else {
       const pending = this.calls.get(message.id)
       if (!pending) return

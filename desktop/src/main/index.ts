@@ -1,10 +1,10 @@
 import { join } from 'node:path'
-import { BrowserWindow, Menu, Tray, app, ipcMain, nativeImage, powerMonitor } from 'electron'
+import { BrowserWindow, Menu, Tray, app, dialog, ipcMain, nativeImage, powerMonitor } from 'electron'
 import { BROKERS, STUN_SERVERS, encodeTicket, type IceServer, type Input } from '@lovye/shared'
 import type { Admission, EngineConfig, EngineStatus, PanelState } from '../types.ts'
 import { Clipboard } from './clipboard.ts'
 import { Control, captureSource, targetBounds } from './control.ts'
-import { DeckStore } from './deck.ts'
+import { DesignStore } from './design.ts'
 import type { Desk } from './desk.ts'
 import { LeagueWatch } from './league.ts'
 import { listen, localHosts } from './network.ts'
@@ -37,6 +37,21 @@ async function start() {
   let ticket = pairing.issue()
   let quitting = false
 
+  const panel = new BrowserWindow({
+    width: 1180,
+    height: 740,
+    minWidth: 1040,
+    minHeight: 660,
+    show: false,
+    fullscreenable: false,
+    title: 'Lövye',
+    icon: join(__dirname, 'icon.png'),
+    backgroundColor: '#edf2fc',
+    titleBarStyle: 'hidden',
+    titleBarOverlay: { color: '#00000000', symbolColor: '#2b3550', height: 40 },
+    webPreferences: { preload: join(__dirname, 'panel-preload.cjs') },
+  })
+
   const engine = new BrowserWindow({
     show: false,
     webPreferences: { preload: join(__dirname, 'engine-preload.cjs'), backgroundThrottling: false },
@@ -58,23 +73,11 @@ async function start() {
   })
   const watchLeague = () => league.watch(status.watching > 0 || telegram.state === 'paired')
   const clips = new Clipboard(() => desk.isClipboardPrivate())
-  const deck = new DeckStore(store, (next) => engine.webContents.send('event', { t: 'deck', deck: next }))
-  const control = new Control(desk, terminals, deck, clips, league)
-
-  const panel = new BrowserWindow({
-    width: 760,
-    height: 520,
-    show: false,
-    resizable: false,
-    maximizable: false,
-    fullscreenable: false,
-    title: 'Lövye',
-    icon: join(__dirname, 'icon.png'),
-    backgroundColor: '#2F6A63',
-    titleBarStyle: 'hidden',
-    titleBarOverlay: { color: '#2F6A63', symbolColor: '#F3F1E3', height: 36 },
-    webPreferences: { preload: join(__dirname, 'panel-preload.cjs') },
+  const design = new DesignStore(store, (next) => {
+    engine.webContents.send('event', { t: 'design', design: next })
+    if (!panel.isDestroyed()) panel.webContents.send('design', next)
   })
+  const control = new Control(desk, terminals, design, clips, league)
 
   const showPanel = () => {
     if (panel.isMinimized()) panel.restore()
@@ -187,6 +190,10 @@ async function start() {
     publish()
   })
 
+  ipcMain.on('tint', (_e, symbolColor: string) => {
+    if (process.platform === 'win32' && /^#[\da-f]{6}$/i.test(symbolColor)) panel.setTitleBarOverlay({ color: '#00000000', symbolColor, height: 40 })
+  })
+  ipcMain.handle('pickFolder', async () => (await dialog.showOpenDialog(panel, { properties: ['openDirectory'] })).filePaths[0] ?? null)
   ipcMain.on('setTelegram', (_e, token: string) => telegram.use(token.trim()))
 
   for (let attempt = 0; attempt < PORT_ATTEMPTS; attempt++) {

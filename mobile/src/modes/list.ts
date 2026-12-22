@@ -1,4 +1,4 @@
-import { h } from '../dom.ts'
+import { h } from '@lovye/ui'
 
 export class Picker<T> {
   readonly element = h('div', { className: 'list', role: 'listbox' })
@@ -6,10 +6,12 @@ export class Picker<T> {
   index = 0
   private draw: (item: T) => (Node | string)[]
   private onPick: (item: T) => void
+  private isDirect: boolean
 
-  constructor(draw: (item: T) => (Node | string)[], onPick: (item: T) => void) {
+  constructor(draw: (item: T) => (Node | string)[], onPick: (item: T) => void, isDirect = false) {
     this.draw = draw
     this.onPick = onPick
+    this.isDirect = isDirect
   }
 
   get chosen(): T | undefined {
@@ -21,7 +23,7 @@ export class Picker<T> {
     this.index = Math.max(0, Math.min(index, items.length - 1))
     this.element.replaceChildren(
       ...items.map((item, i) =>
-        h('button', { type: 'button', role: 'option', onclick: () => (this.index === i ? this.onPick(item) : this.choose(i)) }, ...this.draw(item)),
+        h('button', { type: 'button', role: 'option', onclick: () => (this.isDirect || this.index === i ? this.onPick(item) : this.choose(i)) }, ...this.draw(item)),
       ),
       items.length === 0 ? h('p', {}, empty) : '',
     )
@@ -43,6 +45,6 @@ export class Picker<T> {
   }
 
   private mark() {
-    ;[...this.element.children].forEach((row, i) => row.setAttribute('aria-selected', String(i === this.index && this.items.length > 0)))
+    ;[...this.element.children].forEach((row, i) => row.setAttribute('aria-selected', String(!this.isDirect && i === this.index && this.items.length > 0)))
   }
 }

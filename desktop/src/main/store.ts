@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { hostname } from 'node:os'
 import { dirname, join } from 'node:path'
 import { app, safeStorage } from 'electron'
-import { DEFAULT_PORT, fromBase64Url, generateKeyPair, keyPairFrom, toBase64Url, type Deck, type IceServer, type KeyPair } from '@lovye/shared'
+import { DEFAULT_PORT, fromBase64Url, generateKeyPair, keyPairFrom, toBase64Url, type Design, type IceServer, type KeyPair } from '@lovye/shared'
 
 export interface Device {
   key: string
@@ -19,7 +19,7 @@ interface Saved {
   internet: boolean
   turn: IceServer | null
   devices: Device[]
-  deck?: Deck
+  design?: Design
   telegram?: { token: string; protected: boolean; chat: number | null }
 }
 
@@ -48,8 +48,8 @@ export class Store {
   get devices(): readonly Device[] {
     return this.data.devices
   }
-  get deck() {
-    return this.data.deck
+  get design() {
+    return this.data.design
   }
   get telegram(): { token: string; chat: number | null } | null {
     const saved = this.data.telegram
@@ -69,7 +69,7 @@ export class Store {
     return toBase64Url(this.keys.public)
   }
 
-  update(change: Partial<Pick<Saved, 'internet' | 'turn' | 'devices' | 'deck'>>) {
+  update(change: Partial<Pick<Saved, 'internet' | 'turn' | 'devices' | 'design'>>) {
     Object.assign(this.data, change)
     this.write()
   }

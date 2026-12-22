@@ -4,7 +4,7 @@ import WebKit
 final class HandheldController: UIViewController, WKNavigationDelegate, WKUIDelegate {
     static let shared = HandheldController()
 
-    private static let enamel = UIColor(red: 0x2F / 255, green: 0x6A / 255, blue: 0x63 / 255, alpha: 1)
+    private static let backdrop = UIColor(resource: .backdrop)
     private let shell = Shell()
     private var webView: WKWebView!
     private var pendingLink: String?
@@ -16,7 +16,7 @@ final class HandheldController: UIViewController, WKNavigationDelegate, WKUIDele
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = Self.enamel
+        view.backgroundColor = Self.backdrop
 
         let configuration = WKWebViewConfiguration()
         configuration.allowsInlineMediaPlayback = true
@@ -29,7 +29,7 @@ final class HandheldController: UIViewController, WKNavigationDelegate, WKUIDele
         webView.navigationDelegate = self
         webView.uiDelegate = self
         webView.isOpaque = false
-        webView.backgroundColor = Self.enamel
+        webView.backgroundColor = Self.backdrop
         webView.scrollView.isScrollEnabled = false
         webView.scrollView.bounces = false
         webView.scrollView.contentInsetAdjustmentBehavior = .never

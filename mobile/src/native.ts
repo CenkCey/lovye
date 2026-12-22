@@ -62,8 +62,8 @@ export async function forgetComputer(key: string): Promise<Computer[]> {
   return rest
 }
 
-export const loadSettings = () => read('settings')
-export const saveSettings = (value: string) => write('settings', value)
+export const loadDesign = () => read('design')
+export const saveDesign = (value: string) => write('design', value)
 export const loadLock = async () => (await read('lock')) === 'on'
 export const saveLock = (on: boolean) => write('lock', on ? 'on' : null)
 export const unlock = (): Promise<boolean> => (shell ? ask<boolean>('unlock') : Promise.resolve(true))

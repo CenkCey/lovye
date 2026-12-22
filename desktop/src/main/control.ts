@@ -4,12 +4,11 @@ import type { Args, DisplayInfo, Operation, Result, WindowInfo } from '@lovye/sh
 import { launchApp, listApps } from './catalog.ts'
 import { saveScreenshot, saveSignature } from './capture.ts'
 import type { Clipboard } from './clipboard.ts'
-import type { DeckStore } from './deck.ts'
-import { openTile } from './deck.ts'
+import { openTile, type DesignStore } from './design.ts'
 import type { Desk, Rect } from './desk.ts'
 import type { LeagueWatch } from './league.ts'
 import { Transfers, listFiles, makeFolder } from './files.ts'
-import { readStats } from './stats.ts'
+import { Sampler } from './stats.ts'
 import type { Terminals } from './terminals.ts'
 
 type HostOperation = Exclude<Operation, 'screen.start' | 'screen.stop'>
@@ -61,7 +60,8 @@ export class Control {
   readonly transfers = new Transfers()
   private handlers: Handlers
 
-  constructor(desk: Desk, terminals: Terminals, deck: DeckStore, clips: Clipboard, league: LeagueWatch) {
+  constructor(desk: Desk, terminals: Terminals, design: DesignStore, clips: Clipboard, league: LeagueWatch) {
+    const sampler = new Sampler(desk)
     this.handlers = {
       'windows.list': () =>
         Promise.all(
@@ -74,9 +74,9 @@ export class Control {
       'apps.list': () => listApps(),
       'apps.launch': ({ id }) => launchApp(id),
       'apps.icon': async ({ id }) => ((await listApps()).some((item) => item.id === id) ? desk.appIcon(id) : ''),
-      'deck.get': () => deck.get(),
-      'deck.set': ({ deck: next }) => deck.set(next),
-      'deck.open': ({ kind, ref }) => openTile(kind, ref),
+      'design.get': () => design.get(),
+      'design.set': ({ design: next }) => design.set(next),
+      'key.open': ({ kind, ref }) => openTile(kind, ref),
       'league.get': () => league.current,
       'league.answer': ({ id, accept }) => league.answer(id, accept),
       'files.list': ({ path }) => listFiles(path),
@@ -94,7 +94,7 @@ export class Control {
       'media.get': () => desk.nowPlaying(),
       'brightness.get': () => desk.brightness(),
       'brightness.set': ({ level }) => desk.setBrightness(level),
-      'system.stats': () => readStats(desk),
+      'system.stats': () => sampler.read(),
       'system.processes': () => desk.processes(),
       'system.kill': ({ pid }) => {
         if (pid === process.pid) throw new Error('Lövye kendini kapatamaz.')

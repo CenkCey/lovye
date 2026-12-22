@@ -107,33 +107,19 @@ const pairWith = async (link: string) => {
 const say = (text: string) => phone.waitForSelector(`text=${text}`, { timeout: 15_000 })
 const strip = (label: string) => phone.click(`.strip button:text-is("${label}")`)
 
-const NAMES = ['Tuşlar', 'Yüzey', 'Klavye', 'Terminal', 'Ekran', 'Pencere', 'Dosya', 'Ses', 'Sistem']
-let mode = 0
-const onDial = async (radius: number, angle: number) => {
-  const box = (await phone.locator('.dial .face').boundingBox())!
-  const scale = box.width / 472
-  const turn = (angle * Math.PI) / 180
-  return { x: box.x + box.width / 2 - Math.cos(turn) * radius * scale, y: box.y + box.height / 2 - Math.sin(turn) * radius * scale }
-}
 const goTo = async (name: string) => {
-  const target = NAMES.indexOf(name)
-  while (mode !== target) {
-    const forward = (target - mode + 9) % 9 <= 4
-    const at = await onDial(195, forward ? -17 : 17)
-    await phone.mouse.click(at.x, at.y)
-    mode = (mode + (forward ? 1 : 8)) % 9
-    await phone.waitForSelector(`.stage[data-mode="${NAMES[mode]}"]`)
-    await phone.waitForTimeout(450)
-  }
+  await phone.click(`.rail button[aria-label="${name}"]`)
+  await phone.waitForSelector(`.stage[data-mode="${name}"]`)
+  await phone.waitForTimeout(400)
 }
-const turnWheel = async (degrees: number) => {
-  const move = async (angle: number) => {
-    const at = await onDial(104, angle)
-    await phone.mouse.move(at.x, at.y)
-  }
-  await move(0)
+const openView = (name: string) => panel.click(`#nav [data-view="${name}"]`)
+const turnFlow = async (pixels: number) => {
+  const box = (await phone.locator('.tube').boundingBox())!
+  const x = box.x + box.width / 2
+  const y = box.y + box.height / 2
+  await phone.mouse.move(x, y)
   await phone.mouse.down()
-  for (let i = 1; i <= 12; i++) await move((degrees * i) / 12)
+  for (let i = 1; i <= 12; i++) await phone.mouse.move(x, y + (pixels * i) / 12)
   await phone.waitForTimeout(90)
   await phone.mouse.up()
 }
@@ -157,29 +143,68 @@ try {
   await step('pairing over the local network', async () => {
     await pairWith(first)
     await online()
-    await phone.waitForSelector('.tile')
-    await phone.waitForTimeout(500)
-    await shot('02-deck')
+    await phone.waitForSelector('.widget')
+    await phone.waitForTimeout(Number(process.env.E2E_CHARTS ?? 4) * 1000)
+    await shot('02-home')
+    await phone.click('.dots button:nth-child(2)')
+    await phone.waitForTimeout(isWindows ? 3000 : 900)
+    await shot('02-home-media')
+    await phone.click('.dots button:nth-child(1)')
   })
 
-  await step('keys can be added, moved and removed, and are kept on the computer', async () => {
+  await step('a design made on the computer appears on the phone', async () => {
+    await openView('design')
+    await panel.waitForSelector('.phone .widget')
+    await panel.waitForTimeout(isWindows ? 3000 : 1500)
+    await panel.evaluate(() => document.fonts.ready)
+    await panel.screenshot({ path: join(shots, 'panel-design.png') })
+    await panel.click('.pages button:text-is("Yeni sayfa")')
+    await panel.click('.gallery button:has-text("Grafik")')
+    await panel.click('.gallery button:has-text("Saat")')
+    await panel.click('.gallery button:has-text("Pencereler")')
+    const box = (await panel.locator('.phone .kind-chart').boundingBox())!
+    await panel.mouse.move(box.x + 30, box.y + 30)
+    await panel.mouse.down()
+    await panel.mouse.move(box.x + 30, box.y + 30 + box.height, { steps: 8 })
+    await panel.mouse.up()
+    const handle = (await panel.locator('.phone .chosen .handle').boundingBox())!
+    await panel.mouse.move(handle.x + 12, handle.y + 12)
+    await panel.mouse.down()
+    await panel.mouse.move(handle.x + 12 + box.width / 3, handle.y + 12, { steps: 6 })
+    await panel.mouse.up()
+    await panel.screenshot({ path: join(shots, 'panel-editing.png') })
+    await phone.click('.dots button:nth-child(3)')
+    await phone.waitForSelector('.kind-chart[data-size="4x2"]')
+    await phone.waitForSelector('.kind-windows')
+    await phone.waitForTimeout(2500)
+    await shot('02-home-custom')
+    await panel.click('.back')
+    await panel.click('.themes button:text-is("Nane")')
+    await phone.waitForFunction(() => document.documentElement.style.getPropertyValue('--line') === '#2b8f77')
+    await shot('02-home-theme')
+    await panel.click('.themes button:text-is("Sabah")')
+    await phone.waitForFunction(() => document.documentElement.style.getPropertyValue('--line') === '#4a78d8')
+    await openView('pair')
+  })
+
+  await step('keys can be added and removed on the phone', async () => {
+    await strip('Düzenle')
     await strip('Tuş ekle')
     prompts.push('ctrl+shift+t', 'Sekmeyi geri aç')
     await strip('Kısayol')
-    await phone.waitForSelector('.tile:has-text("Sekmeyi geri aç")')
-    await strip('Düzenle')
-    await turnWheel(40)
-    await shot('02-deck-edit')
-    await strip('Tuşu kaldır')
-    await phone.waitForSelector('.tile:has-text("Sekmeyi geri aç")', { state: 'detached' })
+    await phone.waitForSelector('.w-key:has-text("Sekmeyi geri aç")')
+    await phone.waitForTimeout(300)
+    await shot('02-home-edit')
+    await strip('Kaldır')
+    await phone.waitForSelector('.w-key:has-text("Sekmeyi geri aç")', { state: 'detached' })
     await strip('Tuş ekle')
     await strip('Uygulama')
     await phone.waitForSelector('.list button', { timeout: 30_000 })
-    await shot('02-deck-apps')
-    await phone.locator('.hub').click()
-    await phone.waitForTimeout(isWindows ? 2500 : 400)
-    await shot('02-deck-added')
-    await phone.locator('.hub').click()
+    await phone.click('.list button')
+    await phone.waitForSelector('.kind-key')
+    await phone.waitForTimeout(isWindows ? 2500 : 300)
+    await shot('02-home-app')
+    await strip('Bitti')
   })
 
   await step('a League match can be accepted from the phone', async () => {
@@ -269,7 +294,7 @@ try {
       const { cursor, size } = await host.evaluate(({ screen }) => ({ cursor: screen.getCursorScreenPoint(), size: screen.getPrimaryDisplay().bounds }))
       assert.ok(Math.abs(cursor.x - size.width / 2) < 6 && Math.abs(cursor.y - size.height / 2) < 6, JSON.stringify({ cursor, size }))
     }
-    await strip('Kadranı göster')
+    await strip('Küçült')
     await phone.waitForTimeout(300)
   })
 
@@ -345,12 +370,12 @@ try {
     await shot('11-files')
   })
 
-  await step('the dial changes the volume', async () => {
+  await step('the slider changes the volume', async () => {
     await goTo('Ses')
     await phone.waitForTimeout(500)
     const read = () => phone.textContent('.sound output')
     const before = await read()
-    await turnWheel(70)
+    await turnFlow(-60)
     await phone.waitForTimeout(400)
     await shot('12-sound')
     console.log(`  volume ${before} -> ${await read()}`)
@@ -377,13 +402,13 @@ try {
     await shot('14-power')
   })
 
-  await step('the finish can be changed', async () => {
+  await step('the theme can be changed', async () => {
     await phone.click('.status')
     await strip('Görünüm')
-    await phone.click('.finishes button:text-is("Kiremit")')
+    await phone.click('.themes button:text-is("Şeftali")')
     await shot('15-appearance')
-    await phone.click('.finishes button:text-is("Turkuaz")')
-    await phone.locator('.hub').click()
+    await phone.click('.themes button:text-is("Sabah")')
+    await goTo('Pano')
   })
 
   await step('a lost connection returns by itself through the broker', async () => {
@@ -392,11 +417,11 @@ try {
       localStorage.setItem('computers', JSON.stringify([{ ...saved, hosts: ['127.0.0.2'], port: 9 }]))
     })
     await phone.reload()
-    mode = 0
     await online()
   })
 
   await step('a removed phone is cut off at once', async () => {
+    await openView('pair')
     await panel.click('li button')
     await panel.click('li button')
     await say('Eşleme geçersiz')

@@ -1,4 +1,4 @@
-import type { HostEvent, IceServer, Input } from '@lovye/shared'
+import type { Design, HostEvent, IceServer, Input } from '@lovye/shared'
 
 export interface EngineConfig {
   secret: Uint8Array
@@ -56,6 +56,11 @@ export interface PanelState {
 
 export interface PanelBridge {
   onState(handler: (state: PanelState) => void): void
+  onDesign(handler: (design: Design) => void): void
+  run(op: string, args: unknown): Promise<unknown>
+  input(message: Input): void
+  pickFolder(): Promise<string | null>
+  tint(symbol: string): void
   ready(): void
   renew(): void
   forget(key: string): void

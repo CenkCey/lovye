@@ -6,7 +6,7 @@ The Windows app has three parts:
 
 - **Main process** (`desktop/src/main`) owns the key, the paired devices and every privileged action. It calls Win32 and COM through `koffi`, runs terminals with ConPTY through `node-pty`, and reads and writes files. Track information and laptop brightness come from a small PowerShell helper that starts on demand and stops after a minute of silence.
 - **Engine** (`desktop/src/engine`) is a hidden, sandboxed Chromium window. It holds the WebRTC sessions, because Chromium brings screen capture, video encoding and congestion control with it. It reaches the main process only through the functions in its preload script.
-- **Panel** (`desktop/src/panel`) is the visible pairing window. Closing it leaves the app in the system tray.
+- **Panel** (`desktop/src/panel`) is the visible window for pairing, design and settings. Closing it leaves the app in the system tray.
 
 The phone app is a web interface inside a Swift shell. The shell serves the bundled files from a private URL scheme and offers a short list of native functions: camera, keychain, haptics, Face ID, clipboard and share sheet.
 
@@ -47,13 +47,17 @@ Cursor movement is combined once per display frame on the phone. Terminal output
 
 If the connection drops, the PC releases every held key and button. Terminals keep running, and the phone gets the recent output again when it returns.
 
-## The dial
+## The board
 
-`mobile/src/dial.ts` draws the ring and the wheel as two SVG layers. Turning only changes a CSS transform, so the wheel moves on the compositor. Each mode sets how many degrees make one step and receives whole steps, which keeps haptics, scrolling and selection in sync. A mode is one file in `mobile/src/modes` that fills the stage and says what the wheel and the hub do.
+`ui` holds the themes, the widgets and the board. The phone and the designer in the Windows app both import it, so the preview is the real thing.
 
-## Key deck
+A design is one JSON object: the look and a list of pages. Each page is a grid of 8 by 4 cells, and each widget stores its place and size. `shared/src/design.ts` checks every design before it is saved: sizes, overlaps, key types and link addresses. The PC keeps the design and sends it to every connected phone as an event. The phone keeps a copy, so it opens in the right colors before it is connected.
 
-The deck is stored on the PC, so every paired phone shows the same keys. The PC checks its shape before saving. How many keys fit on a page is a setting of each phone.
+Widgets ask for data through a small feed. Each kind of data has one timer that runs only while a visible widget needs it. The PC samples load once a second and keeps the last minute, so a chart has history as soon as it opens. Sampling stops when nobody asks for 20 seconds.
+
+## Glass without the cost
+
+The wallpaper is already a soft gradient, so the glass panels need no live blur. They are translucent layers with bright edges, which keeps animation cheap on the phone.
 
 ## League of Legends
 

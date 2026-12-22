@@ -15,5 +15,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["shared", "desktop/src", "desktop/test", "e2e", "mobile/src", "mobile/vite.config.ts"]
+  "include": ["shared", "ui/src", "desktop/src", "desktop/test", "e2e", "mobile/src", "mobile/vite.config.ts"]
 }

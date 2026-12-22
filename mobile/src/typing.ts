@@ -1,4 +1,4 @@
-import { h } from './dom.ts'
+import { h } from '@lovye/ui'
 
 const PAD = '\u200b'.repeat(24)
 

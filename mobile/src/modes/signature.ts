@@ -1,4 +1,4 @@
-import { h } from '../dom.ts'
+import { h } from '@lovye/ui'
 import { feel } from '../native.ts'
 import type { Context, Key } from './mode.ts'
 

@@ -7,11 +7,11 @@ Windows 10 veya 11 (64 bit) gerekir.
 1. [Son sürüm sayfasından](https://github.com/CenkCey/lovye/releases/latest) `Lovye-Setup-1.0.0.exe` dosyasını indir ve çalıştır.
 2. “Windows kişisel bilgisayarınızı korudu” uyarısı çıkarsa **Ek bilgi**, sonra **Yine de çalıştır**’a bas. Uyarı, dosyanın ücretli bir kod imzası taşımamasından kaynaklanır.
 3. Yönetici iznini onayla. Kurulum, özel ağlar için güvenlik duvarı iznini de ekler.
-4. Lövye açılır ve soldaki yuvarlak alanda eşleme kodu görünür.
+4. Lövye açılır ve **Eşleme** bölümünde kod görünür.
 
-![Windows eşleme penceresi](images/panel.png)
+![Windows eşleme penceresi](images/panel.webp)
 
-Pencereyi kapatınca Lövye sistem tepsisinde çalışmaya devam eder. Tamamen kapatmak için tepsi simgesine sağ tıklayıp **Çıkış**’ı seç. Bilgisayar açılınca kendiliğinden başlaması için **Windows ile başlat** anahtarını aç.
+Pencereyi kapatınca Lövye sistem tepsisinde çalışmaya devam eder. Tamamen kapatmak için tepsi simgesine sağ tıklayıp **Çıkış**’ı seç. Bilgisayar açılınca kendiliğinden başlaması için **Ayarlar**’da **Windows ile başlat**’ı aç.
 
 > Wi‑Fi ağın Windows’ta “Ortak ağ” olarak kayıtlıysa yerel bağlantı engellenebilir. Ayarlar, Ağ ve İnternet, Wi‑Fi, ağının özellikleri bölümünden **Özel ağ**’ı seç.
 
@@ -36,24 +36,34 @@ iOS 17 veya üstü bir iPhone, Xcode 16 veya üstü yüklü bir Mac ve Node.js 2
 
 ## 3. Eşleme
 
-1. Bilgisayarda Lövye penceresini aç.
+1. Bilgisayarda Lövye penceresini aç, soldan **Eşleme**’yi seç.
 2. Telefonda **Kodu tara**’ya dokun, kamera iznini ver ve kodu çerçeveye al.
 3. Yerel ağ iznini onayla.
 
-Kod tek kullanımlıktır ve üç dakika geçerlidir. Çevresindeki çizgiler kalan süreyi gösterir. Eşleme bir kez yapılır, sonraki açılışlarda telefon kendiliğinden bağlanır.
+Kod tek kullanımlıktır ve üç dakika geçerlidir. Altındaki çizgi kalan süreyi gösterir. Eşleme bir kez yapılır, sonraki açılışlarda telefon kendiliğinden bağlanır.
 
-## 4. Kadran
+## 4. Kendi panonu tasarla
 
-Uygulama yalnızca yatay çalışır. Telefonu iki elle tut, sağ başparmağın kadranda olsun.
+![Windows uygulamasındaki Tasarım bölümü](images/designer.webp)
 
-- **Dış halka** neyi kontrol edeceğini seçer. Halkayı çevir ya da bir ada dokun.
-- **İç teker** o moda göre seçim yapar, kaydırır veya düzeyi değiştirir. Hızlı çevirip bırakırsan dönmeye devam eder.
-- **Ortadaki düğme** o anki ana işi yapar. Üzerinde ne yapacağı yazar.
-- **Alttaki tuşlar** moda özeldir, yana kaydırınca devamı gelir.
+Windows penceresinde **Tasarım**’ı aç. Ortadaki telefon canlı bir önizlemedir, yaptığın her değişiklik bağlı telefona hemen geçer.
 
-| Mod | Teker | Orta düğme |
+- **Eklemek:** Alttaki widget’lardan birine tıkla.
+- **Taşımak:** Widget’ı sürükle. Aynı boyuttaki bir widget’ın üstüne bırakırsan yer değiştirirler.
+- **Boyutlandırmak:** Köşesinden çek ya da sağdaki En ve Boy düğmelerini kullan.
+- **Ayarlamak:** Widget’ı seçince sağda ayarları açılır. Grafik için işlemci, ekran kartı, bellek veya ağ seçilir. Tuş için uygulama, klasör, bağlantı, kısayol, komut veya hazır işlem seçilir.
+- **Sayfalar:** Üstteki **Yeni sayfa** ile çoğalt. Telefonda parmağını yana çekerek geçersin.
+- **Görünüm:** Hiçbir widget seçili değilken sağda sekiz tema, cam seviyesi ve telefonda görünecek modlar ile sıraları bulunur.
+- **Geri al** son değişiklikleri tek tek geri alır.
+
+Panoyu telefondan da **Düzenle** ile değiştirebilirsin.
+
+## 5. Telefonda kullanım
+
+Uygulama yalnızca yatay çalışır. Soldaki cam sütundan mod seçersin. Sağdaki çubuk ve altındaki düğme bulunduğun moda göre iş yapar. Alttaki tuşlar da moda özeldir, yana kaydırınca devamı gelir.
+
+| Mod | Çubuk | Ana düğme |
 | --- | --- | --- |
-| Tuşlar | Tuş seçer | Tuşa basar |
 | Yüzey | Sayfayı kaydırır | Sol tık, basılı tutulabilir |
 | Klavye | İmleci oynatır | Enter |
 | Terminal | Önceki ve sonraki komut | Enter |
@@ -63,9 +73,7 @@ Uygulama yalnızca yatay çalışır. Telefonu iki elle tut, sağ başparmağın
 | Ses | Düzeyi değiştirir | Çalar, duraklatır |
 | Sistem | İşlem seçer | İşlemi sonlandırır, iki kez basmak gerekir |
 
-## 5. Modlar
-
-**Tuşlar.** Tuşa dokunmak yeterli. **Tuş ekle** ile uygulama, hazır işlem, klasör, bağlantı, kısayol (`ctrl+shift+t` gibi) veya komut ekleyebilirsin. **Düzenle**’de bir tuş seçip kadranı çevirerek yerini değiştirirsin, yeni sayfa açar veya tuşu kaldırırsın. Sayfalar arasında parmağını yana çekerek geçersin. Düzen bilgisayarda saklanır.
+**Pano.** Tasarladığın sayfa. Ses ve parlaklık widget’larını parmağınla sürükle, grafiğe dokununca o andaki değeri gör.
 
 **Yüzey.** İki parmakla dokunmak sağ tık, sürüklemek kaydırmadır. İki parmağı açıp kapatmak sayfayı yakınlaştırır. Çift dokunup sürüklersen taşır. Üç parmakla yukarı görev görünümü, aşağı masaüstü, yana masaüstü değiştirmedir.
 
@@ -73,35 +81,35 @@ Uygulama yalnızca yatay çalışır. Telefonu iki elle tut, sağ başparmağın
 
 **Terminal.** **Yeni** ile PowerShell, Komut İstemi veya WSL açılır. Bağlantı kopsa da terminal çalışmaya devam eder.
 
-**Ekran.** Dokunduğun yere tıklar, basılı tutmak sağ tıktır, iki parmak yakınlaştırır. **Tam ekran** kadranı gizler. **Net görüntü** yazıları keskinleştirir. **Görüntü al** ekran görüntüsünü bilgisayara kaydedip telefona da gönderir. Bilgisayarın sesi kapalı başlar, **Sesi aç** ile telefondan duyarsın.
+**Ekran.** Dokunduğun yere tıklar, basılı tutmak sağ tıktır, iki parmak yakınlaştırır. **Tam ekran** diğer her şeyi gizler. **Net görüntü** yazıları keskinleştirir. **Görüntü al** ekran görüntüsünü bilgisayara kaydedip telefona da gönderir. Bilgisayarın sesi kapalı başlar, **Sesi aç** ile telefondan duyarsın.
 
 **Pencere.** **Görüntüle** yalnızca o pencereyi Ekran modunda açar. **Uygulama başlat** Başlat menüsündeki her şeyi arar.
 
-**Dosya.** **Telefondan gönder** dosyayı açık klasöre kaydeder. Silinenler Geri Dönüşüm Kutusu’na gider. **Tuş yap** seçili öğeyi Tuşlar’a ekler.
+**Dosya.** **Telefondan gönder** dosyayı açık klasöre kaydeder. Silinenler Geri Dönüşüm Kutusu’na gider. **Panoya ekle** seçili öğeyi panoda bir tuş yapar.
 
 **Ses.** **Uygulamalar** her uygulamanın sesini ayrı ayarlar. **Parlaklık** dizüstü ekranını ve DDC/CI destekleyen monitörleri kontrol eder. Çalan parçanın adı ve kapağı görünür.
 
-**Sistem.** **Güç anahtarları** kırmızı kapak altındadır. Kapağa dokun, 3,5 saniye içinde altındaki sarı düğmeye bas.
+**Sistem.** **Güç anahtarları** iki adımlıdır. Birine dokun, 3,5 saniye içinde kırmızıya dönen düğmeye yeniden bas.
 
-Sol üstteki bilgisayar adına dokununca **Görünüm** (sekiz renk, cam tonu, sayfadaki tuş sayısı), bilgisayar değiştirme, Face ID kilidi ve bilgisayarı unutma seçenekleri açılır.
+Sağ üstteki bilgisayar adına dokununca **Görünüm**, bilgisayar değiştirme, Face ID kilidi ve bilgisayarı unutma seçenekleri açılır.
 
 ## 6. Wi‑Fi dışından bağlanma
 
-Bilgisayarda **Wi‑Fi dışından erişim** açıksa ayrıca bir ayar gerekmez. Bilgisayarın açık, internete bağlı ve Lövye’nin çalışıyor olması yeterli. Telefonun üst satırında “İnternet” yazar. Bilgisayarı iPhone’un kişisel erişim noktasına bağladığında da çalışır.
+**Ayarlar**’da **Wi‑Fi dışından erişim** açıksa ayrıca bir ayar gerekmez. Bilgisayarın açık, internete bağlı ve Lövye’nin çalışıyor olması yeterli. Telefonun üst satırında “İnternet” yazar. Bilgisayarı iPhone’un kişisel erişim noktasına bağladığında da çalışır.
 
 ### Zor ağlar
 
 Bazı mobil ve kurumsal ağlar iki cihazın doğrudan konuşmasını engeller. Telefonda “doğrudan yol açılamadı” yazarsa iki çözüm var:
 
 - **Tailscale (en kolayı):** Bilgisayara ve telefona Tailscale kurup aynı hesapla giriş yap. Sonra aynı Wi‑Fi’dayken Lövye’ye bir kez bağlan. Telefon yeni adresi kaydeder.
-- **TURN sunucusu:** Kendi sunucun varsa adresini Windows penceresindeki **Zor ağlar için aktarma sunucusu** bölümüne yaz, ardından aynı Wi‑Fi’da bir kez bağlan.
+- **TURN sunucusu:** Kendi sunucun varsa adresini Windows penceresinde **Ayarlar**, **Zor ağlar için aktarma sunucusu** bölümüne yaz, ardından aynı Wi‑Fi’da bir kez bağlan.
 
 ## 7. League of Legends ve Telegram
 
 Maç bulununca telefonda geri sayımlı bir kart açılır, **Kabul et** veya **Reddet**’e dokunursun. Telefonda Lövye kapalıyken haber almak için:
 
 1. Telegram’da @BotFather ile bir bot aç ve anahtarını kopyala.
-2. Windows penceresinde **League maçları için Telegram bildirimi** bölümüne yapıştırıp kaydet.
+2. Windows penceresinde **Ayarlar**, **League maçları için Telegram bildirimi** bölümüne yapıştırıp kaydet.
 3. Orada yazan `/start` kodunu botuna gönder.
 
 Bot anahtarı LocalDock’ta kullandığınla aynıysa iki uygulamayı aynı anda çalıştırma, Telegram bir bota tek dinleyici kabul eder.
@@ -121,4 +129,4 @@ Kapalı veya uykudaki bilgisayarı uzaktan açmak mümkün değildir. Uzaktan ku
 
 ## 9. Güvenlik
 
-Eşlenmiş telefon, bilgisayarın başında oturan biriyle aynı yetkiye sahiptir. Telefonunu kaybedersen Windows penceresinden **Kaldır**’a iki kez bas, bağlantısı o anda kesilir. Telefonda Face ID kilidini açmanı öneririm.
+Eşlenmiş telefon, bilgisayarın başında oturan biriyle aynı yetkiye sahiptir. Telefonunu kaybedersen Windows penceresinde **Eşleme**’den **Kaldır**’a iki kez bas, bağlantısı o anda kesilir. Telefonda Face ID kilidini açmanı öneririm.

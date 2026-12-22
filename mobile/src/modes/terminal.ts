@@ -3,14 +3,19 @@ import { WebglAddon } from '@xterm/addon-webgl'
 import { Terminal } from '@xterm/xterm'
 import '@xterm/xterm/css/xterm.css'
 import type { TerminalInfo } from '@lovye/shared'
-import { h } from '../dom.ts'
+import { h, themeOf } from '@lovye/ui'
 import { watchGestures } from '../gestures.ts'
 import type { Context, Key, Mode } from './mode.ts'
 
-const THEME = {
-  background: '#0c2426', foreground: '#e9ecdf', cursor: '#f5c431', cursorAccent: '#0c2426', selectionBackground: '#3d7d7588',
-  black: '#0c2426', red: '#ef7565', green: '#8fcf9b', yellow: '#f5c431', blue: '#7fb6e6', magenta: '#d3a4dc', cyan: '#73d0c4', white: '#d8dfd2',
-  brightBlack: '#6f918b', brightRed: '#ff9686', brightGreen: '#aee6b7', brightYellow: '#ffdb6b', brightBlue: '#a5d0f5', brightMagenta: '#e6c1ed', brightCyan: '#9be6dc', brightWhite: '#f8f7ec',
+const LIGHT = {
+  background: '#ffffff00', foreground: '#25304a', cursor: '#25304a', cursorAccent: '#ffffff', selectionBackground: '#8fb4fa66',
+  black: '#25304a', red: '#b23a3a', green: '#2a7a4b', yellow: '#8a6100', blue: '#2f62b8', magenta: '#8a4aa8', cyan: '#1b7486', white: '#5b6478',
+  brightBlack: '#68718a', brightRed: '#c24a45', brightGreen: '#2f8553', brightYellow: '#94690a', brightBlue: '#3a6fca', brightMagenta: '#9a58b8', brightCyan: '#1f8093', brightWhite: '#25304a',
+}
+const DARK = {
+  background: '#00000000', foreground: '#eceefb', cursor: '#eceefb', cursorAccent: '#2a2d45', selectionBackground: '#8f9df066',
+  black: '#1b1d30', red: '#f2a09a', green: '#a5dcb4', yellow: '#eed49a', blue: '#a9c1fa', magenta: '#dcb8ec', cyan: '#9cdbe2', white: '#d9dcef',
+  brightBlack: '#9297b8', brightRed: '#ffb8b2', brightGreen: '#bdeccb', brightYellow: '#fbe5b2', brightBlue: '#c3d4ff', brightMagenta: '#ecd0f8', brightCyan: '#b8ecf1', brightWhite: '#ffffff',
 }
 
 export function terminal(): Mode {
@@ -83,8 +88,8 @@ export function terminal(): Mode {
       ctrl = false
       tabs = h('div', { className: 'tabs' })
       const screen = h('div', { className: 'screen' })
-      stage.append(h('div', { className: 'terminal' }, tabs, screen))
-      term = new Terminal({ fontFamily: "'Overpass Mono Variable', monospace", fontSize: 13, lineHeight: 1.15, theme: THEME, disableStdin: true, cursorBlink: false, scrollback: 5000 })
+      stage.append(h('div', { className: 'terminal glass' }, tabs, screen))
+      term = new Terminal({ fontFamily: "'Overpass Mono Variable', monospace", fontSize: 13, lineHeight: 1.15, theme: themeOf(ctx.link.design.look.theme).dark ? DARK : LIGHT, allowTransparency: true, disableStdin: true, cursorBlink: false, scrollback: 5000 })
       fit = new FitAddon()
       term.loadAddon(fit)
       term.open(screen)
@@ -105,6 +110,7 @@ export function terminal(): Mode {
       cleanup = [
         () => watcher.disconnect(),
         ctx.link.on('output', ({ id, data }) => id === current && term.write(data)),
+        ctx.link.on('design', ({ look }) => (term.options.theme = themeOf(look.theme).dark ? DARK : LIGHT)),
         ctx.link.on('exit', ({ id }) => {
           sessions = sessions.filter((s) => s.id !== id)
           if (id !== current) return drawTabs()

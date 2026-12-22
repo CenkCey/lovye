@@ -1,6 +1,7 @@
 import type { FileEntry, FileListing } from '@lovye/shared'
-import { h, percent, size } from '../dom.ts'
-import { addTile } from './deck.ts'
+import { h, icon, percent, size } from '@lovye/ui'
+import { File, Folder } from 'lucide'
+import { addTile } from './home.ts'
 import { Picker } from './list.ts'
 import type { Context, Mode } from './mode.ts'
 
@@ -39,7 +40,7 @@ export function files(): Mode {
   }
   const picker = new Picker<FileEntry>(
     (e) => [
-      h('i', { className: e.dir ? 'folder' : 'file' }),
+      h('i', { className: e.dir ? 'symbol folder' : 'symbol' }, icon(e.dir ? Folder : File)),
       h('span', {}, h('b', {}, e.name), !e.dir || e.modified ? h('small', {}, e.dir ? DAY.format(e.modified) : `${size(e.size)}, ${DAY.format(e.modified)}`) : ''),
     ],
     (entry) => void open(entry).catch((e) => context.report(e)),
@@ -91,7 +92,7 @@ export function files(): Mode {
             up,
             { label: 'Telefondan gönder', press: send },
             { label: 'PC’de aç', press: safe(async () => picker.chosen && context.link.call('files.open', { path: picker.chosen.path })) },
-            { label: 'Tuş yap', press: safe(async () => picker.chosen && addTile(context, { kind: 'folder', ref: picker.chosen.path, label: picker.chosen.name })) },
+            { label: 'Panoya ekle', press: safe(async () => picker.chosen && addTile(context, { kind: 'folder', ref: picker.chosen.path, label: picker.chosen.name })) },
             { label: 'Yeni klasör', press: safe(create) },
             { label: isDeleting ? 'Silmeyi onayla' : 'Sil', pressed: isDeleting, press: safe(remove) },
           ],
@@ -100,11 +101,11 @@ export function files(): Mode {
 
   return {
     name: 'Dosya',
-    detent: 16,
+    step: 22,
     open(stage, ctx) {
       context = ctx
       title = h('p', { className: 'path' })
-      stage.append(h('div', { className: 'column' }, title, picker.element))
+      stage.append(h('div', { className: 'column glass' }, title, picker.element))
       ctx.setHub('Aç')
       drawKeys()
       go(listing.path).catch((error) => {

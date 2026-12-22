@@ -1,27 +1,27 @@
-import { h } from './dom.ts'
+import { GLASS_IDS, type Look } from '@lovye/shared'
+import { GLASSES, THEMES, h, wallpaper } from '@lovye/ui'
+import type { Link } from './link.ts'
 import { feel } from './native.ts'
-import { DENSITIES, FINISHES, GLASSES, changeSettings, settings, type Settings } from './settings.ts'
 
-export function appearance(): HTMLElement {
+export function appearance(link: Link): HTMLElement {
   const element = h('div', { className: 'appearance' })
-  const change = (next: Partial<Settings>) => {
+  const change = (next: Partial<Look>) => {
     feel('detent')
-    changeSettings(next)
+    const design = { ...link.design, look: { ...link.design.look, ...next } }
+    link.receiveDesign(design)
+    void link.call('design.set', { design })
     draw()
   }
-  const group = (name: string, options: { label: string; on: boolean; pick(): void }[]) =>
-    h('div', { className: 'choices', role: 'radiogroup', aria: { label: name } }, h('p', {}, name),
-      ...options.map((o) => h('button', { type: 'button', role: 'radio', aria: { checked: String(o.on) }, onclick: o.pick }, o.label)))
   const draw = () => {
+    const { look } = link.design
+    const names = [['labels', 'Tuş adları'], ['immersive', 'Üst satırı gizle'], ['performance', 'Sade ve hızlı']] as const
     element.replaceChildren(
-      h('div', { className: 'finishes', role: 'radiogroup', aria: { label: 'Kaplama' } },
-        ...FINISHES.map((f) =>
-          h('button', { type: 'button', role: 'radio', aria: { checked: String(f.id === settings.finish) }, style: `background: ${f.enamel}`, onclick: () => change({ finish: f.id }) }, f.name))),
-      group('Ekran', GLASSES.map((g) => ({ label: g.name, on: g.id === settings.glass, pick: () => change({ glass: g.id }) }))),
-      group('Sayfadaki tuş', DENSITIES.map((d) => ({ label: String(d), on: d === settings.density, pick: () => change({ density: d }) }))),
+      h('div', { className: 'themes', role: 'radiogroup', aria: { label: 'Tema' } },
+        ...THEMES.map((t) => h('button', { type: 'button', role: 'radio', aria: { checked: String(t.id === look.theme) }, style: `background: ${wallpaper(t)}; color: ${t.ink}`, onclick: () => change({ theme: t.id }) }, t.name))),
+      h('div', { className: 'choices', role: 'radiogroup', aria: { label: 'Cam' } }, h('p', {}, 'Cam'),
+        ...GLASS_IDS.map((id) => h('button', { type: 'button', role: 'radio', aria: { checked: String(id === look.glass) }, onclick: () => change({ glass: id }) }, GLASSES.find((g) => g.id === id)!.name))),
       h('div', { className: 'choices' }, h('p', {}, 'Seçenekler'),
-        ...([['labels', 'Tuş adları'], ['immersive', 'Üst satırı gizle'], ['performance', 'Sade ve hızlı']] as const).map(([name, label]) =>
-          h('button', { type: 'button', role: 'switch', aria: { checked: String(settings[name]) }, onclick: () => change({ [name]: !settings[name] }) }, label))),
+        ...names.map(([name, label]) => h('button', { type: 'button', role: 'switch', aria: { checked: String(look[name]) }, onclick: () => change({ [name]: !look[name] }) }, label))),
     )
   }
   draw()

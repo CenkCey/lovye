@@ -37,7 +37,7 @@
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>
-		<string>Enamel</string>
+		<string>Backdrop</string>
 	</dict>
 	<key>UIRequiresFullScreen</key>
 	<true/>

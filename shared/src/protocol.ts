@@ -1,4 +1,5 @@
 import { sha256 } from '@noble/hashes/sha2.js'
+import type { Design } from './design.ts'
 import { fromBase64Url, text, toBase64Url, utf8 } from './bytes.ts'
 
 export const DEFAULT_PORT = 47800
@@ -112,6 +113,10 @@ export interface Volume {
   exact: boolean
 }
 
+export const METRICS = ['cpu', 'gpu', 'memory', 'down', 'up'] as const
+export type Metric = (typeof METRICS)[number]
+export const HISTORY_LENGTH = 60
+
 export interface SystemStats {
   cpu: number
   memory: number
@@ -122,6 +127,10 @@ export interface SystemStats {
   battery: number | null
   charging: boolean
   uptime: number
+  gpu: number | null
+  down: number
+  up: number
+  history: Record<Metric, number[]>
 }
 
 export interface ProcessInfo {
@@ -145,18 +154,6 @@ export interface DisplayInfo {
 }
 
 export type PowerAction = 'lock' | 'display' | 'sleep' | 'signout' | 'restart' | 'shutdown'
-
-export const TILE_KINDS = ['action', 'app', 'folder', 'url', 'shortcut', 'command'] as const
-export type TileKind = (typeof TILE_KINDS)[number]
-
-export interface Tile {
-  id: string
-  kind: TileKind
-  ref: string
-  label: string
-}
-
-export type Deck = Tile[][]
 
 export interface MixerEntry {
   pid: number
@@ -191,9 +188,9 @@ export interface Operations {
   'apps.list': [void, AppInfo[]]
   'apps.launch': [{ id: string }, void]
   'apps.icon': [{ id: string }, string]
-  'deck.get': [void, Deck]
-  'deck.set': [{ deck: Deck }, void]
-  'deck.open': [{ kind: 'folder' | 'url' | 'command'; ref: string }, void]
+  'design.get': [void, Design]
+  'design.set': [{ design: Design }, void]
+  'key.open': [{ kind: 'folder' | 'url' | 'command'; ref: string }, void]
   'league.get': [void, League | null]
   'league.answer': [{ id: string; accept: boolean }, void]
   'files.list': [{ path: string }, FileListing]
@@ -243,7 +240,7 @@ export type ToDevice =
   | { t: 'exit'; id: string }
   | HostEvent
 
-export type HostEvent = { t: 'league'; league: League | null } | { t: 'deck'; deck: Deck }
+export type HostEvent = { t: 'league'; league: League | null } | { t: 'design'; design: Design }
 
 export type FileLabel = { op: 'get'; path: string } | { op: 'put'; dir: string; name: string; size: number }
 export type FileNote = { size: number; name: string } | { done: true } | { error: string }

@@ -1,5 +1,5 @@
 import type { AppInfo, WindowInfo } from '@lovye/shared'
-import { h } from '../dom.ts'
+import { h } from '@lovye/ui'
 import { Picker } from './list.ts'
 import { viewWindow } from './screen.ts'
 import type { Context, Mode } from './mode.ts'
@@ -68,11 +68,11 @@ export function windows(): Mode {
 
   return {
     name: 'Pencere',
-    detent: 20,
+    step: 26,
     open(stage, ctx) {
       context = ctx
       isLauncher = false
-      body = h('div', { className: 'column' })
+      body = h('div', { className: 'column glass' })
       stage.append(body)
       draw()
       timer = setInterval(() => refresh().catch(() => undefined), 2500)

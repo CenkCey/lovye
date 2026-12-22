@@ -7,7 +7,7 @@ mkdirSync('dist', { recursive: true })
 
 const shared = { absWorkingDir: import.meta.dirname, bundle: true, minify: true, legalComments: 'none', logLevel: 'warning' }
 const node = { ...shared, platform: 'node', format: 'cjs', target: 'node24', external: ['electron', 'koffi', 'node-pty'] }
-const web = { ...shared, platform: 'browser', format: 'iife', target: 'chrome140', loader: { '.woff2': 'dataurl', '.woff': 'empty' } }
+const web = { ...shared, platform: 'browser', format: 'iife', target: 'chrome140', loader: { '.woff2': 'dataurl', '.woff': 'empty' }, conditions: ['style'] }
 
 await Promise.all([
   build({ ...node, entryPoints: ['src/main/index.ts'], outfile: 'dist/main.cjs' }),

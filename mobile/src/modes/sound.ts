@@ -1,9 +1,7 @@
 import type { MixerEntry, NowPlaying, Volume } from '@lovye/shared'
-import { h, percent } from '../dom.ts'
+import { h, percent } from '@lovye/ui'
 import { Picker } from './list.ts'
 import type { Context, Mode } from './mode.ts'
-
-const BARS = 25
 
 export function sound(): Mode {
   let context: Context
@@ -19,8 +17,7 @@ export function sound(): Mode {
   const track = h('div', { className: 'track' }, cover, h('span', {}, h('b', {}), h('small', {})))
   const number = h('output', {})
   const note = h('p', {})
-  const bars = Array.from({ length: BARS }, () => h('i'))
-  const meter = h('div', { className: 'sound' }, track, number, h('div', { className: 'bars' }, ...bars), note)
+  const meter = h('div', { className: 'sound glass' }, track, number, note)
   const picker = new Picker<MixerEntry>(
     (m) => [
       m.icon ? h('img', { src: m.icon, alt: '' }) : h('i', { className: 'letter' }, m.name.slice(0, 1).toLocaleUpperCase('tr')),
@@ -41,11 +38,15 @@ export function sound(): Mode {
   const show = (level: number, lit: boolean, detail: string, text = String(Math.round(level * 100))) => {
     number.textContent = text
     note.textContent = detail
-    bars.forEach((bar, i) => bar.classList.toggle('lit', lit && (i + 0.5) / BARS <= level))
+    context.setLevel(lit ? level : 0)
   }
   const draw = () => {
+    if (view === 'mixer') {
+      context.setHub('Sustur')
+      return context.setLevel(picker.chosen ? (picker.chosen.muted ? 0 : picker.chosen.level) : 0)
+    }
     if (view === 'light') show(light ?? 0, light !== null, light === null ? 'Bu ekranın parlaklığı buradan değiştirilemiyor' : 'Ekran parlaklığı', light === null ? '0' : undefined)
-    else show(volume.level, volume.exact && !volume.muted, volume.muted ? 'Sessiz' : volume.exact ? 'Bilgisayarın ses düzeyi' : 'Kadranı çevirerek sesi değiştir', volume.exact ? undefined : 'Ses')
+    else show(volume.level, volume.exact && !volume.muted, volume.muted ? 'Sessiz' : volume.exact ? 'Bilgisayarın ses düzeyi' : 'Sağdaki çubukla sesi değiştir', volume.exact ? undefined : 'Ses')
     track.hidden = view !== 'volume' || !media
     if (media) {
       track.querySelector('b')!.textContent = media.title
@@ -53,7 +54,7 @@ export function sound(): Mode {
       cover.hidden = !media.cover
       if (media.cover && cover.src !== media.cover) cover.src = media.cover
     }
-    context.setHub(view === 'mixer' ? 'Sustur' : media?.playing ? 'Duraklat' : 'Çal')
+    context.setHub(media?.playing ? 'Duraklat' : 'Çal')
   }
   const drawKeys = () => {
     const open = (label: string, next: typeof view) => ({ label, press: () => ((view = next), arrange()) })
@@ -65,7 +66,8 @@ export function sound(): Mode {
     ])
   }
   const arrange = () => {
-    body.replaceChildren(view === 'mixer' ? h('div', { className: 'column' }, picker.element) : meter)
+    context.setLevel(null)
+    body.replaceChildren(view === 'mixer' ? h('div', { className: 'column glass' }, picker.element) : meter)
     draw()
     drawKeys()
     void refresh(true).catch(context.report)
@@ -81,6 +83,7 @@ export function sound(): Mode {
     } else if (view === 'mixer') {
       const list = await context.link.call('mixer.list')
       if (pending.size === 0) picker.fill(list, 'Şu an ses çıkaran uygulama yok', Math.max(0, list.findIndex((m) => m.pid === picker.chosen?.pid)))
+      draw()
     } else if (first) {
       light = await context.link.call('brightness.get')
       draw()
@@ -98,6 +101,7 @@ export function sound(): Mode {
     if (!entry) return
     Object.assign(entry, next)
     picker.fill(picker.items, '', picker.index)
+    draw()
     later(String(entry.pid), 40, () => context.link.call('mixer.set', { pid: entry.pid, level: entry.level, muted: entry.muted }))
   }
   const toggleApp = () => changeApp({ muted: !picker.chosen?.muted })
@@ -105,7 +109,7 @@ export function sound(): Mode {
 
   return {
     name: 'Ses',
-    detent: 7,
+    step: 4,
     rising: true,
     open(stage, ctx) {
       context = ctx

@@ -1,5 +1,5 @@
 import type { Clip, Modifier } from '@lovye/shared'
-import { h } from '../dom.ts'
+import { h } from '@lovye/ui'
 import { feel, readClipboard, writeClipboard } from '../native.ts'
 import { Picker } from './list.ts'
 import type { Context, Mode } from './mode.ts'
@@ -74,7 +74,7 @@ export function keyboard(): Mode {
     )
     drawHeld()
     body.replaceChildren(
-      h('div', { className: 'keys' }, line,
+      h('div', { className: 'keys glass' }, line,
         h('div', { className: 'caps' }, ...buttons, ...KEYS.map(([label, k]) => cap(label, () => press(k)))),
         h('div', { className: 'caps wide' }, ...SHORTCUTS.map(([label, k, m]) => cap(label, () => press(k, m)))),
         h('div', { className: 'caps small' }, ...Array.from({ length: 12 }, (_, i) => cap(`F${i + 1}`, () => press(`F${i + 1}`))))),
@@ -83,7 +83,7 @@ export function keyboard(): Mode {
   const draw = () => {
     const back = { label: 'Klavyeye dön', press: () => ((view = 'keys'), draw()) }
     if (view === 'clips') {
-      body.replaceChildren(h('div', { className: 'column' }, clips.element))
+      body.replaceChildren(h('div', { className: 'column glass' }, clips.element))
       clips.fill([], 'Pano getiriliyor')
       context.link.call('clipboard.history').then((list) => clips.fill(list, 'Pano boş'), context.report)
       context.setHub('Yapıştır')

@@ -1,20 +1,21 @@
-import '@fontsource-variable/overpass/wght.css'
+import '@fontsource-variable/figtree/wght.css'
 import '@fontsource-variable/overpass-mono/wght.css'
+import '@lovye/ui/ui.css'
 import './style.css'
-import { decodeTicket } from '@lovye/shared'
+import { decodeTicket, type ModeId } from '@lovye/shared'
 import { appearance } from './appearance.ts'
-import { Dial } from './dial.ts'
-import { h } from './dom.ts'
+import { applyLook, h, type Source } from '@lovye/ui'
+import { Flow } from './flow.ts'
 import { leagueCard } from './league-card.ts'
 import { Link } from './link.ts'
 import { feel, isNative, loadComputers, loadIdentity, loadLock, saveLock, scanCode, unlock } from './native.ts'
-import { restoreSettings } from './settings.ts'
+import { Rail } from './rail.ts'
 import { Typing } from './typing.ts'
 import type { Context, Key, Mode } from './modes/mode.ts'
-import { deck } from './modes/deck.ts'
 import { files } from './modes/files.ts'
+import { home } from './modes/home.ts'
 import { keyboard } from './modes/keyboard.ts'
-import { screen } from './modes/screen.ts'
+import { screen, takeShot } from './modes/screen.ts'
 import { sound } from './modes/sound.ts'
 import { surface } from './modes/surface.ts'
 import { system } from './modes/system.ts'
@@ -27,22 +28,25 @@ declare global {
   }
 }
 
-const modes: Mode[] = [deck(), surface(), keyboard(), terminal(), screen(), windows(), files(), sound(), system()]
+const modes: Mode[] = [home(), surface(), keyboard(), terminal(), screen(), windows(), files(), sound(), system()]
 
 const app = document.querySelector<HTMLElement>('#app')!
 const place = h('b', {})
 const signal = h('span', {})
-const status = h('button', { type: 'button', className: 'status' }, place, signal)
+const title = h('h2', {})
+const status = h('button', { type: 'button', className: 'status' }, h('i', {}), place, signal)
+const head = h('header', { className: 'head' }, title, status)
 const stage = h('section', { className: 'stage' })
 const keys = h('nav', { className: 'strip', aria: { label: 'Mod tuşları' } })
 const toast = h('p', { className: 'toast', role: 'status' })
 const typing = new Typing((open) => app.classList.toggle('typing-open', open))
 
-await Promise.all([document.fonts.load("13px 'Overpass Mono Variable'", 'Wğ'), document.fonts.load("16px 'Overpass Variable'", 'Wğ')])
-await restoreSettings()
+await Promise.all([document.fonts.load("13px 'Overpass Mono Variable'", 'Wğ'), document.fonts.load("16px 'Figtree Variable'", 'Wğ')])
 const link = new Link(await loadIdentity())
+await link.restoreDesign()
+applyLook(link.design.look, document.documentElement)
 let active: Mode | null = null
-let index = 0
+let current: ModeId = link.design.look.modes[0]!
 let hasLock = await loadLock()
 let isLocked = hasLock
 let isMenu = false
@@ -55,22 +59,37 @@ const say = (message: string) => {
   toastTimer = setTimeout(() => toast.classList.remove('shown'), 2600)
 }
 
+const report = (error: unknown) => {
+  if (link.state !== 'online') return
+  feel('warning')
+  say(error instanceof Error ? error.message : String(error))
+}
+
+const source: Source = {
+  call: ((op, ...rest) => link.call(op, ...rest)) as Source['call'],
+  input: (message) => link.input(message),
+  say,
+  report,
+  shot: async () => {
+    const displays = await link.call('screen.list')
+    await takeShot(context, (displays.find((d) => d.primary) ?? displays[0])!.id)
+  },
+}
+
 const context: Context = {
   link,
+  source,
   say,
-  setHub: (label) => dial.setHub(label),
+  setHub: (label) => flow.setHub(label),
+  setLevel: (level) => flow.setLevel(level),
   setKeys,
-  go: (name) => {
-    index = modes.findIndex((m) => m.name === name)
-    dial.select(index)
+  go: (mode) => {
+    current = mode
+    rail.select(link.design.look.modes, mode)
     show()
   },
   setWide: (wide) => app.classList.toggle('full', wide),
-  report: (error) => {
-    if (link.state !== 'online') return
-    feel('warning')
-    say(error instanceof Error ? error.message : String(error))
-  },
+  report,
   keyboard: { open: (onEdit) => typing.open(onEdit), close: () => typing.close(), isOpen: () => typing.isOpen },
 }
 
@@ -87,19 +106,14 @@ function setKeys(list: Key[]) {
   keys.scrollLeft = scrollLeft
 }
 
-const dial = new Dial(modes.map((m) => m.name), {
-  onMode: (next) => {
-    index = next
-    show()
-  },
-  onTurn: (steps) => active?.turn(active.rising ? steps : -steps),
-  onHub: (down) => {
-    if (active) return active.hub(down)
-    if (down) idleAction()
-  },
+const rail = new Rail((mode) => {
+  isMenu = false
+  context.go(mode)
 })
-
-let idleAction: () => void = () => undefined
+const flow = new Flow({
+  onTurn: (steps) => active?.turn(active.rising ? -steps : steps),
+  onHub: (down) => active?.hub(down),
+})
 
 function leave() {
   active?.close?.()
@@ -112,21 +126,22 @@ function leave() {
 function show() {
   leave()
   keys.scrollLeft = 0
-  const mode = modes[index]!
+  const mode = modes.find((m) => m.name === current)!
+  title.textContent = mode.name
   stage.dataset.mode = mode.name
-  dial.setIdle(false)
-  dial.setDetent(mode.detent ?? 12)
+  app.dataset.view = mode.still ? 'still' : 'mode'
+  flow.setStep(mode.step ?? 16)
+  flow.setLevel(null)
   active = mode
   mode.open(stage, context)
 }
 
-function notice(title: string, detail: string, action: string, run: () => void, extra: Key[] = []) {
+function notice(heading: string, detail: string, action: string, run: () => void, extra: Key[] = []) {
   leave()
+  title.textContent = ''
   stage.dataset.mode = 'notice'
-  stage.append(h('div', { className: 'notice' }, h('h1', {}, title), h('p', {}, detail)))
-  dial.setIdle(true)
-  dial.setHub(action)
-  idleAction = run
+  app.dataset.view = 'notice'
+  stage.append(h('div', { className: 'notice glass' }, h('h1', {}, heading), h('p', {}, detail), action ? h('button', { type: 'button', className: 'primary', onclick: () => (feel('press'), run()) }, action) : null))
   setKeys(extra)
 }
 
@@ -152,7 +167,7 @@ function render() {
       feel('success')
       show()
     }
-  } else if (state === 'searching') notice('Bağlanıyor', `${computer?.name ?? 'Bilgisayar'} aranıyor.`, 'Bekle', () => undefined, [forgetKey])
+  } else if (state === 'searching') notice('Bağlanıyor', `${computer?.name ?? 'Bilgisayar'} aranıyor.`, '', () => undefined, [forgetKey])
   else if (state === 'offline') notice('Bağlantı yok', problem, 'Yeniden dene', () => link.retry(), [forgetKey])
   else if (state === 'rejected') notice('Eşleme geçersiz', problem, 'Kodu tara', scan)
   else notice('Bilgisayarını eşle', 'Bilgisayarda Lövye’yi aç ve penceredeki kodu tara.', 'Kodu tara', scan)
@@ -172,7 +187,7 @@ function menu() {
     setKeys([
       { label: 'Görünüm', press: () => {
         stage.dataset.mode = 'appearance'
-        stage.replaceChildren(appearance())
+        stage.replaceChildren(appearance(link))
       } },
       { label: 'Bilgisayar değiştir', press: () => void switchComputer() },
       ...(isNative ? [{ label: 'Face ID kilidi', pressed: hasLock, press: async () => {
@@ -217,6 +232,14 @@ link.on('state', () => {
   if (link.state !== 'online') isMenu = false
   render()
 })
+link.on('design', ({ look }) => {
+  applyLook(look, document.documentElement)
+  if (!look.modes.includes(current)) {
+    current = look.modes[0]!
+    if (active) show()
+  }
+  rail.show(look.modes, current)
+})
 link.on('latency', () => {
   signal.textContent = `${link.route === 'local' ? 'Yerel ağ' : 'İnternet'}, ${link.latency} ms`
 })
@@ -246,8 +269,8 @@ viewport?.addEventListener('scroll', fit)
 fit()
 
 document.addEventListener('contextmenu', (event) => event.preventDefault())
-app.append(status, stage, keys, dial.element, typing.element, toast, leagueCard(link), h('p', { className: 'turn' }, 'Telefonu yan çevir'))
-dial.select(0)
+app.append(rail.element, head, stage, keys, flow.element, typing.element, toast, leagueCard(link), h('p', { className: 'turn' }, 'Telefonu yan çevir'))
+rail.show(link.design.look.modes, current)
 link.use((await loadComputers())[0] ?? null)
 window.lovyeOpen = (code) => void pairWith(code)
 if (isLocked) void tryUnlock()

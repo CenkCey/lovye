@@ -7,13 +7,25 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2f6a63" alt="MIT license"></a>
 </p>
 
-![The key deck with the dial](docs/images/hero.png)
+![The home board on the phone](docs/images/hero.webp)
 
-*Lövye* is the Turkish word for an aircraft's control column. The app is locked to landscape and held with two hands. Your right thumb rests on **a dial**: the outer ring picks what you control, the wheel does the obvious thing for it, and the hub in the middle confirms.
+*Lövye* is the Turkish word for an aircraft's control column. The app is held in landscape with two hands. Modes sit on a glass rail on the left. On the right, a slider and one main button do the obvious thing for the mode you are in.
 
-| Mode | Wheel | Hub | What you get |
+## Design it on the PC, use it on the phone
+
+![The designer in the Windows app](docs/images/designer.webp)
+
+The home board belongs to you. Open **Tasarım** in the Windows app, add widgets, drag them, resize them, and pick a theme. The preview runs the same code as the phone, and every change reaches a connected phone right away.
+
+- **Nine widgets:** keys, clock, live charts for processor, graphics card, memory and network, meters, current track, volume and brightness, per-app volume, processes, and open windows
+- **Keys** launch apps, folders and links, send shortcuts, run commands or use built-in actions
+- **Eight pastel themes**, one of them dark, three levels of glass, and your choice of modes and their order
+
+## Modes
+
+| Mode | Slider | Main button | What you get |
 | --- | --- | --- | --- |
-| **Tuşlar** (keys) | Pick a key | Press it | Pages of your own keys: apps, folders, links, shortcuts, commands and built-in actions |
+| **Pano** (board) | | | Your own pages of widgets |
 | **Yüzey** (surface) | Scroll | Click and hold | Trackpad with tap, drag, pinch, scroll and desktop gestures |
 | **Klavye** (keyboard) | Move the caret | Enter | The iOS keyboard, shortcuts, F keys, clipboard history and handwritten signatures |
 | **Terminal** | Command history | Enter | Real PowerShell, Command Prompt and WSL sessions that survive a dropped connection |
@@ -21,13 +33,13 @@
 | **Pencere** (windows) | Pick a window | Bring to front | Open windows and a searchable app launcher |
 | **Dosya** (files) | Pick a file | Open or download | Browse every drive and send files both ways |
 | **Ses** (sound) | Level | Play or pause | System volume, a mixer per app, brightness and the current track |
-| **Sistem** (system) | Pick a process | End process | Gauges, processes, and power switches under guarded covers |
+| **Sistem** (system) | Pick a process | End process | Load, processes and two-step power buttons |
 
-![Terminal, sound, system and power](docs/images/modes.png)
+![Media page, terminal, sound and system](docs/images/modes.webp)
 
-There is also a League of Legends ready check on the phone, with an optional Telegram message when the app is closed, eight finishes for the panel, and support for several computers.
+There is also a League of Legends ready check on the phone, with an optional Telegram message when the app is closed, and support for several computers.
 
-![Keyboard, windows, mixer and ready check](docs/images/more-modes.png)
+![Keyboard, windows, the mint theme and the ready check](docs/images/more-modes.webp)
 
 The interface is in Turkish. The screenshots come from preview mode and show sample data.
 
@@ -53,7 +65,7 @@ The full guide, in Turkish, is [docs/KULLANIM.md](docs/KULLANIM.md).
 ```mermaid
 flowchart LR
   subgraph Phone
-    UI[Dial interface] --> L[Link]
+    UI[Interface] --> L[Link]
   end
   subgraph PC
     E[Engine] --> D[Win32, ConPTY, files]
@@ -74,7 +86,8 @@ Some pairs of networks refuse direct connections. For those, enter your own TURN
 | Folder | Contents |
 | --- | --- |
 | `shared` | Protocol types, Noise IK handshake, minimal MQTT client |
-| `desktop` | Electron app for Windows: pairing panel, connection engine, Win32 control |
+| `ui` | Themes, widgets and the board, used by both the phone and the designer |
+| `desktop` | Electron app for Windows: pairing, designer, connection engine, Win32 control |
 | `mobile` | The phone interface, plain TypeScript without a UI framework |
 | `ios` | Native Swift shell: camera, keychain, haptics, Face ID, share sheet |
 | `e2e` | Tests that drive both apps together |
@@ -98,4 +111,4 @@ A paired phone has the same power over the PC as someone sitting at it. [SECURIT
 
 ## License
 
-[MIT](LICENSE). The bundled Overpass typeface is licensed under the SIL Open Font License. Lövye is not endorsed by Riot Games.
+[MIT](LICENSE). The bundled Figtree and Overpass Mono typefaces are licensed under the SIL Open Font License, and the Lucide icons under the ISC License. Lövye is not endorsed by Riot Games.

@@ -1,5 +1,5 @@
 import type { DisplayInfo } from '@lovye/shared'
-import { h } from '../dom.ts'
+import { h } from '@lovye/ui'
 import { watchGestures } from '../gestures.ts'
 import { feel } from '../native.ts'
 import type { Context, Mode } from './mode.ts'
@@ -61,7 +61,7 @@ export function screen(): Mode {
   }
   const drawKeys = (): void =>
     context.setKeys([
-      { label: wide ? 'Kadranı göster' : 'Tam ekran', pressed: wide, press: () => ((wide = !wide), context.setWide(wide), drawKeys(), draw()) },
+      { label: wide ? 'Küçült' : 'Tam ekran', pressed: wide, press: () => ((wide = !wide), context.setWide(wide), drawKeys(), draw()) },
       { label: 'Sağ tık', press: () => click(1) },
       { label: 'Yaz', press: () => context.keyboard.open(edit) },
       { label: 'Görüntü al', press: () => void takeShot(context, display).catch(context.report) },
@@ -77,7 +77,7 @@ export function screen(): Mode {
 
   return {
     name: 'Ekran',
-    detent: 5,
+    step: 7,
     open(stage, ctx) {
       context = ctx
       wide = false

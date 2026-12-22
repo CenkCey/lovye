@@ -16,6 +16,8 @@ const ole32 = koffi.load('ole32.dll')
 const shell32 = koffi.load('shell32.dll')
 const gdi32 = koffi.load('gdi32.dll')
 const dxva2 = koffi.load('dxva2.dll')
+const iphlpapi = koffi.load('iphlpapi.dll')
+const pdh = koffi.load('pdh.dll')
 
 koffi.proto('bool __stdcall EnumProc(intptr_t hwnd, intptr_t param)')
 koffi.proto('bool __stdcall MonitorProc(intptr_t monitor, intptr_t dc, void *rect, intptr_t param)')
@@ -63,6 +65,17 @@ const GetMonitorBrightness = dxva2.func('bool __stdcall GetMonitorBrightness(int
 const SetMonitorBrightness = dxva2.func('bool __stdcall SetMonitorBrightness(intptr_t monitor, uint32_t level)')
 const DestroyPhysicalMonitor = dxva2.func('bool __stdcall DestroyPhysicalMonitor(intptr_t monitor)')
 
+const GetIfTable2 = iphlpapi.func('uint32_t __stdcall GetIfTable2(_Out_ void **table)')
+const FreeMibTable = iphlpapi.func('void __stdcall FreeMibTable(void *table)')
+const PdhOpenQueryW = pdh.func('uint32_t __stdcall PdhOpenQueryW(void *source, uintptr_t user, _Out_ intptr_t *query)')
+const PdhAddEnglishCounterW = pdh.func('uint32_t __stdcall PdhAddEnglishCounterW(intptr_t query, str16 path, uintptr_t user, _Out_ intptr_t *counter)')
+const PdhCollectQueryData = pdh.func('uint32_t __stdcall PdhCollectQueryData(intptr_t query)')
+const PdhGetFormattedCounterArrayW = pdh.func('uint32_t __stdcall PdhGetFormattedCounterArrayW(intptr_t counter, uint32_t format, void *size, void *count, void *items)')
+
+const INTERFACE = { size: 1352, flags: 1152, status: 1156, received: 1208, sent: 1280, first: 8 }
+const PDH_DOUBLE = 0x200
+const PDH_ITEM = 24
+const GRAPHICS_COUNTER = String.raw`\GPU Engine(*engtype_3D)\Utilization Percentage`
 const RegisterClipboardFormatW = user32.func('uint32_t __stdcall RegisterClipboardFormatW(str16 name)')
 const IsClipboardFormatAvailable = user32.func('bool __stdcall IsClipboardFormatAvailable(uint32_t format)')
 
@@ -245,6 +258,7 @@ export class WindowsDesk implements Desk {
   private lastTimes = new Map<number, number>()
   private lastSample = 0
   private helper = new Helper()
+  private graphics?: { query: number; counter: number } | null
 
   input(message: Input) {
     if (message.t === 'hold') {
@@ -457,6 +471,47 @@ export class WindowsDesk implements Desk {
     else if (action === 'signout') shutdown('/l')
     else if (action === 'restart') shutdown('/r', '/t', '2')
     else if (action === 'shutdown') shutdown('/s', '/t', '2')
+  }
+
+  graphicsLoad(): number | null {
+    if (this.graphics === undefined) this.graphics = this.openGraphicsCounter()
+    if (!this.graphics || PdhCollectQueryData(this.graphics.query) !== 0) return null
+    const bytes = Buffer.alloc(4)
+    const count = Buffer.alloc(4)
+    PdhGetFormattedCounterArrayW(this.graphics.counter, PDH_DOUBLE, bytes, count, null)
+    if (bytes.readUInt32LE() === 0) return null
+    const items = Buffer.alloc(bytes.readUInt32LE())
+    if (PdhGetFormattedCounterArrayW(this.graphics.counter, PDH_DOUBLE, bytes, count, items) !== 0) return null
+    let total = 0
+    for (let i = 0; i < count.readUInt32LE(); i++) total += items.readDoubleLE(i * PDH_ITEM + 16)
+    return Math.min(1, Math.max(0, total / 100))
+  }
+
+  private openGraphicsCounter(): { query: number; counter: number } | null {
+    const query = [0]
+    const counter = [0]
+    if (PdhOpenQueryW(null, 0, query) !== 0) return null
+    if (PdhAddEnglishCounterW(query[0]!, GRAPHICS_COUNTER, 0, counter) !== 0) return null
+    PdhCollectQueryData(query[0]!)
+    return { query: query[0]!, counter: counter[0]! }
+  }
+
+  traffic(): { received: number; sent: number } {
+    const total = { received: 0, sent: 0 }
+    const out: unknown[] = [null]
+    if (GetIfTable2(out) !== 0) return total
+    const table = out[0]
+    const count = new DataView(koffi.view(table, 4)).getUint32(0, true)
+    const rows = new DataView(koffi.view(table, INTERFACE.first + count * INTERFACE.size))
+    for (let i = 0; i < count; i++) {
+      const at = INTERFACE.first + i * INTERFACE.size
+      const isHardware = (rows.getUint8(at + INTERFACE.flags) & 1) !== 0
+      if (!isHardware || rows.getUint32(at + INTERFACE.status, true) !== 1) continue
+      total.received += Number(rows.getBigUint64(at + INTERFACE.received, true))
+      total.sent += Number(rows.getBigUint64(at + INTERFACE.sent, true))
+    }
+    FreeMibTable(table)
+    return total
   }
 
   battery() {

@@ -1,5 +1,8 @@
 import QRCode from 'qrcode'
+import type { Design } from '@lovye/shared'
+import { applyLook } from '@lovye/ui'
 import type { PanelBridge, PanelState } from '../types.ts'
+import { Designer } from './designer.ts'
 
 declare global {
   interface Window {
@@ -7,7 +10,6 @@ declare global {
   }
 }
 
-const TICKS = 90
 const LIFETIME = 180_000
 const { panel } = window
 const at = <T extends Element>(selector: string): T => document.querySelector<T>(selector)!
@@ -23,19 +25,24 @@ const telegram = at<HTMLFormElement>('#telegram')
 let state: PanelState | undefined
 let drawn = ''
 
-const ring = at<SVGSVGElement>('#ring')
-ring.innerHTML =
-  '<circle cx="160" cy="160" r="138" />' +
-  Array.from({ length: TICKS }, (_, i) => `<line x1="160" y1="${i % 15 === 0 ? 4 : 8}" x2="160" y2="16" transform="rotate(${(i * 360) / TICKS} 160 160)" />`).join('')
-const ticks = [...ring.querySelectorAll('line')]
+const views = [...document.querySelectorAll<HTMLElement>('.view')]
+const buttons = [...document.querySelectorAll<HTMLButtonElement>('#nav button')]
+const designer = new Designer(at('#design'), panel)
+let design: Design | undefined
+let opened = ''
+
+function open(name: string) {
+  opened = name
+  for (const view of views) view.hidden = view.id !== name
+  for (const button of buttons) button.setAttribute('aria-current', String(button.dataset.view === name))
+  if (name === 'design' && design) designer.show(design)
+  else designer.stop()
+}
 
 function drawTime() {
   if (!state) return
   const left = Math.max(0, state.expires - Date.now()) / LIFETIME
-  ticks.forEach((tick, i) => {
-    tick.classList.toggle('left', i / TICKS < left)
-    tick.classList.toggle('low', left < 0.17)
-  })
+  at<HTMLElement>('#time').style.width = `${left * 100}%`
 }
 
 async function drawCode(link: string) {
@@ -45,7 +52,7 @@ async function drawCode(link: string) {
     type: 'svg',
     margin: 0,
     errorCorrectionLevel: 'L',
-    color: { dark: '#0c2426', light: '#f3f1e3' },
+    color: { dark: '#1d2438', light: '#ffffff' },
   })
 }
 
@@ -86,10 +93,10 @@ function render(next: PanelState) {
   state = next
   void drawCode(next.link)
   drawTime()
-  status.textContent = next.problem ?? next.name
+  const online = next.devices.filter((d) => d.connected)
+  status.textContent = next.problem ?? (online.length ? `${online.map((d) => d.name).join(', ')} bağlı` : next.name)
+  if (!opened) open(next.devices.length ? 'design' : 'pair')
   status.classList.toggle('problem', next.problem !== null)
-  at<HTMLElement>('#guide').hidden = next.devices.length > 0
-  at<HTMLElement>('#paired').hidden = next.devices.length === 0
   at('#devices').replaceChildren(...next.devices.map(deviceRow))
   internet.checked = next.internet
   autostart.checked = next.autostart
@@ -129,6 +136,17 @@ telegram.onsubmit = (event) => {
   telegram.reset()
 }
 
+for (const button of buttons) button.onclick = () => open(button.dataset.view!)
+
+panel.onDesign((next) => {
+  design = next
+  if (opened === 'design') designer.receive(next)
+  else applyLook(next.look, document.documentElement)
+})
 panel.onState(render)
-panel.ready()
+panel.run('design.get', undefined).then((first) => {
+  design = first as Design
+  applyLook(design.look, document.documentElement)
+  panel.ready()
+})
 setInterval(drawTime, 1000)

@@ -43,5 +43,7 @@ export interface Desk {
   setVolume(change: { level?: number; muted?: boolean }): Volume
   processes(): ProcessInfo[]
   power(action: PowerAction): void
+  graphicsLoad(): number | null
+  traffic(): { received: number; sent: number }
   battery(): { level: number | null; charging: boolean }
 }

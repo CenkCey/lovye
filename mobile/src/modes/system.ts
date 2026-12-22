@@ -1,26 +1,22 @@
 import type { PowerAction, ProcessInfo, SystemStats } from '@lovye/shared'
-import { h, percent, s, size } from '../dom.ts'
+import { h, percent, size } from '@lovye/ui'
 import { feel } from '../native.ts'
 import { Picker } from './list.ts'
 import type { Context, Mode } from './mode.ts'
 
-const SWEEP = 240
 const POWER: [PowerAction, string][] = [
   ['display', 'Ekranı kapat'], ['sleep', 'Uyut'], ['signout', 'Oturumu kapat'],
   ['lock', 'Kilitle'], ['restart', 'Yeniden başlat'], ['shutdown', 'Bilgisayarı kapat'],
 ]
 
-function gauge(label: string) {
-  const needle = s('path', { d: 'M-3 6 L0 -33 L3 6 Z', class: 'needle' })
-  const ticks = Array.from({ length: 11 }, (_, i) =>
-    s('line', { y1: -44, y2: i % 5 === 0 ? -35 : -39, transform: `rotate(${-SWEEP / 2 + (i * SWEEP) / 10})`, class: i >= 9 ? 'hot' : '' }),
-  )
-  const value = h('b', {}, '')
-  const element = h('figure', {}, s('svg', { viewBox: '-48 -48 96 80' }, ...ticks, needle, s('circle', { r: 5 })) as unknown as Node, h('figcaption', {}, label, value))
+function tube(label: string) {
+  const value = h('b', {})
+  const fill = h('i', {})
+  const element = h('figure', {}, h('div', { className: 'vial' }, fill), h('figcaption', {}, label, value))
   return {
     element,
     set(ratio: number, text: string) {
-      needle.style.transform = `rotate(${-SWEEP / 2 + Math.min(1, Math.max(0, ratio)) * SWEEP}deg)`
+      fill.style.height = `${Math.round(Math.min(1, Math.max(0, ratio)) * 100)}%`
       value.textContent = text
     },
   }
@@ -32,9 +28,10 @@ export function system(): Mode {
   let timer: ReturnType<typeof setInterval> | undefined
   let isPower = false
 
-  const processor = gauge('İşlemci')
-  const memory = gauge('Bellek')
-  const disk = gauge('Disk')
+  const processor = tube('İşlemci')
+  const graphics = tube('Ekran kartı')
+  const memory = tube('Bellek')
+  const disk = tube('Disk')
   const summary = h('p', { className: 'path' })
   const picker = new Picker<ProcessInfo>(
     (p) => [h('span', {}, h('b', {}, p.name)), h('small', {}, `${percent(p.cpu)}, ${size(p.memory)}`)],
@@ -51,6 +48,8 @@ export function system(): Mode {
     const [stats, processes] = await Promise.all([context.link.call('system.stats'), context.link.call('system.processes')])
     processor.set(stats.cpu, percent(stats.cpu))
     memory.set(stats.memory, size(stats.memoryUsed))
+    graphics.element.hidden = stats.gpu === null
+    graphics.set(stats.gpu ?? 0, percent(stats.gpu ?? 0))
     disk.set(stats.disk, percent(stats.disk))
     summary.textContent = describe(stats)
     const pid = picker.chosen?.pid
@@ -82,7 +81,7 @@ export function system(): Mode {
   const draw = () => {
     if (isPower) body.replaceChildren(h('div', { className: 'power' }, ...POWER.map(([action, label]) => guarded(label, () => context.link.call('system.power', { action })))))
     else {
-      body.replaceChildren(h('div', { className: 'gauges' }, processor.element, memory.element, disk.element), h('div', { className: 'column' }, summary, picker.element))
+      body.replaceChildren(h('div', { className: 'vials glass' }, processor.element, graphics.element, memory.element, disk.element), h('div', { className: 'column glass' }, summary, picker.element))
       refresh().catch(context.report)
     }
     context.setKeys([
@@ -112,7 +111,7 @@ export function system(): Mode {
 
   return {
     name: 'Sistem',
-    detent: 20,
+    step: 26,
     open(stage, ctx) {
       context = ctx
       isPower = false

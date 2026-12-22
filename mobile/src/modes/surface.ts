@@ -1,5 +1,5 @@
 import type { Modifier } from '@lovye/shared'
-import { h } from '../dom.ts'
+import { h } from '@lovye/ui'
 import { watchGestures } from '../gestures.ts'
 import { feel } from '../native.ts'
 import type { Context, Mode } from './mode.ts'
@@ -32,10 +32,10 @@ export function surface(): Mode {
 
   return {
     name: 'Yüzey',
-    detent: 5,
+    step: 7,
     open(stage, ctx) {
       context = ctx
-      const mark = h('i', { className: 'mark' })
+      const mark = h('i', { className: 'drop' })
       const pad = h('div', { className: 'pad', aria: { label: 'Dokunmatik yüzey' } }, mark, h('p', {}, 'Dokun, tıkla. İki parmakla kaydır.'))
       stage.append(pad)
       const show = (x: number, y: number) => {
