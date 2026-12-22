@@ -391,6 +391,17 @@ try {
     await shot('12-light')
   })
 
+  await step('load and network traffic are measured', async () => {
+    const read = () =>
+      panel.evaluate(() => (window as unknown as { panel: { run(op: string): Promise<{ gpu: number | null; memory: number; history: Record<string, number[]> }> } }).panel.run('system.stats'))
+    await read()
+    await panel.waitForTimeout(4000)
+    const { gpu, memory, history } = await read()
+    console.log(`  gpu ${gpu}, memory ${memory}, down ${history.down!.slice(-3)}, up ${history.up!.slice(-3)}`)
+    assert.ok(memory > 0 && memory < 1 && history.cpu!.length > 2 && history.down!.length > 2)
+    assert.ok(history.down!.some((v) => v > 0) || history.up!.some((v) => v > 0))
+  })
+
   await step('gauges and processes update', async () => {
     await goTo('Sistem')
     await phone.waitForSelector('.list button')

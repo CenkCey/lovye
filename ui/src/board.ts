@@ -17,6 +17,7 @@ export class Board {
   readonly element = h('div', { className: 'board' })
   pages: Page[] = []
   index = 0
+  isDragging = false
   private feed: Feed
   private source: Source
   private events: BoardEvents
@@ -204,6 +205,7 @@ export class Board {
       let spot = { x: widget.x, y: widget.y, w: widget.w, h: widget.h }
       let swap: Widget | undefined
       const control = new AbortController()
+      this.isDragging = true
 
       const move = (e: PointerEvent) => {
         const dx = e.clientX - start.x
@@ -224,6 +226,7 @@ export class Board {
       }
       const end = () => {
         control.abort()
+        this.isDragging = false
         frame.classList.remove('moving')
         frame.style.transform = ''
         this.ghost.hidden = true

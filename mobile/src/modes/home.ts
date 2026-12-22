@@ -1,4 +1,4 @@
-import { DEFAULT_DESIGN, SMALLEST, WIDGET_KINDS, freeSpot, randomId, webAddress, type AppInfo, type Design, type Tile, type Widget, type WidgetKind } from '@lovye/shared'
+import { DEFAULT_DESIGN, SMALLEST, WIDGET_KINDS, freeSpot, randomId, sameDesign, webAddress, type AppInfo, type Design, type Tile, type Widget, type WidgetKind } from '@lovye/shared'
 import { ACTIONS, Board, WIDGET_NAMES, h, icon, ACTION_ICONS, parseShortcut, type ActionId } from '@lovye/ui'
 import { feel } from '../native.ts'
 import { Picker } from './list.ts'
@@ -123,9 +123,10 @@ export function home(): Mode {
       body = h('div', { className: 'home' }, board.element, dots)
       stage.append(body)
       const take = (next: Design) => {
+        if (board.isDragging) return
         design = structuredClone(next)
         board.element.classList.toggle('unlabelled', !design.look.labels)
-        if (JSON.stringify(board.pages) !== JSON.stringify(design.pages)) board.show(design.pages)
+        if (board.pages.length === 0 || !sameDesign({ ...design, pages: board.pages }, design)) board.show(design.pages)
         drawDots()
       }
       take(ctx.link.design)

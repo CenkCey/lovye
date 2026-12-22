@@ -48,6 +48,7 @@ const Process32FirstW = kernel32.func('bool __stdcall Process32FirstW(intptr_t s
 const Process32NextW = kernel32.func('bool __stdcall Process32NextW(intptr_t snapshot, void *entry)')
 const GetProcessTimes = kernel32.func('bool __stdcall GetProcessTimes(intptr_t process, void *created, void *exited, void *kernel, void *user)')
 const K32GetProcessMemoryInfo = kernel32.func('bool __stdcall K32GetProcessMemoryInfo(intptr_t process, void *counters, uint32_t size)')
+const CopyMemory = kernel32.func('void __stdcall RtlMoveMemory(void *target, void *source, size_t size)')
 const GetSystemPowerStatus = kernel32.func('bool __stdcall GetSystemPowerStatus(void *status)')
 const SetSuspendState = powrprof.func('bool __stdcall SetSuspendState(bool hibernate, bool force, bool disableWake)')
 const CoCreateInstance = ole32.func('int32_t __stdcall CoCreateInstance(void *clsid, void *outer, uint32_t context, void *iid, _Out_ void **object)')
@@ -501,14 +502,17 @@ export class WindowsDesk implements Desk {
     const out: unknown[] = [null]
     if (GetIfTable2(out) !== 0) return total
     const table = out[0]
-    const count = new DataView(koffi.view(table, 4)).getUint32(0, true)
-    const rows = new DataView(koffi.view(table, INTERFACE.first + count * INTERFACE.size))
+    const head = Buffer.alloc(4)
+    CopyMemory(head, table, 4)
+    const count = head.readUInt32LE()
+    const rows = Buffer.alloc(INTERFACE.first + count * INTERFACE.size)
+    CopyMemory(rows, table, rows.length)
     for (let i = 0; i < count; i++) {
       const at = INTERFACE.first + i * INTERFACE.size
-      const isHardware = (rows.getUint8(at + INTERFACE.flags) & 1) !== 0
-      if (!isHardware || rows.getUint32(at + INTERFACE.status, true) !== 1) continue
-      total.received += Number(rows.getBigUint64(at + INTERFACE.received, true))
-      total.sent += Number(rows.getBigUint64(at + INTERFACE.sent, true))
+      const isHardware = (rows[at + INTERFACE.flags]! & 1) !== 0
+      if (!isHardware || rows.readUInt32LE(at + INTERFACE.status) !== 1) continue
+      total.received += Number(rows.readBigUInt64LE(at + INTERFACE.received))
+      total.sent += Number(rows.readBigUInt64LE(at + INTERFACE.sent))
     }
     FreeMibTable(table)
     return total

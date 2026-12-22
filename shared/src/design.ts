@@ -128,6 +128,8 @@ export function checkDesign(value: unknown): Design {
   return { look: { theme, glass, labels: labels === true, immersive: immersive === true, performance: performance === true, modes: [...modes] }, pages: clean }
 }
 
+export const sameDesign = (a: Design, b: Design): boolean => JSON.stringify(checkDesign(a)) === JSON.stringify(checkDesign(b))
+
 const key = (x: number, y: number, ref: string, label: string): Widget => ({ id: `tus-${ref}`, kind: 'key', x, y, w: 1, h: 1, tile: { kind: 'action', ref, label } })
 
 export const DEFAULT_DESIGN: Design = {

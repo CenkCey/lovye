@@ -1,5 +1,5 @@
 import {
-  CHARTS, DEFAULT_DESIGN, GLASS_IDS, LEVELS, MODE_IDS, SMALLEST, TILE_KINDS, WIDGET_KINDS, webAddress,
+  CHARTS, DEFAULT_DESIGN, GLASS_IDS, LEVELS, MODE_IDS, SMALLEST, TILE_KINDS, WIDGET_KINDS, sameDesign, webAddress,
   type AppInfo, type Design, type Look, type ModeId, type Size, type Tile, type TileKind, type Widget, type WidgetKind,
 } from '@lovye/shared'
 import { ACTIONS, Board, CHART_NAMES, GLASSES, MODE_ICONS, THEMES, WIDGET_ICONS, WIDGET_NAMES, applyLook, h, icon, parseShortcut, wallpaper, type ActionId, type Source } from '@lovye/ui'
@@ -71,7 +71,7 @@ export class Designer {
   }
 
   receive(design: Design) {
-    if (this.saveTimer || JSON.stringify(design) === JSON.stringify(this.design)) return
+    if (this.saveTimer || this.board.isDragging || sameDesign(design, this.design)) return
     this.show(design)
   }
 

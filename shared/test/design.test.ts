@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { DEFAULT_DESIGN, checkDesign, freeSpot, webAddress, type Design, type Widget } from '../src/index.ts'
+import { DEFAULT_DESIGN, checkDesign, freeSpot, webAddress, sameDesign, type Design, type Widget } from '../src/index.ts'
 
 const change = (edit: (design: Design) => void) => {
   const design = structuredClone(DEFAULT_DESIGN)
@@ -26,6 +26,14 @@ test('unknown fields are dropped', () => {
   const design = structuredClone(DEFAULT_DESIGN) as Design & { extra?: number }
   design.extra = 1
   assert.ok(!('extra' in checkDesign(design)))
+})
+
+test('the order of fields does not make two designs different', () => {
+  const shuffled = structuredClone(DEFAULT_DESIGN)
+  shuffled.pages[0]!.widgets = shuffled.pages[0]!.widgets.map((w) => Object.fromEntries(Object.entries(w).reverse()) as unknown as Widget)
+  assert.ok(sameDesign(shuffled, DEFAULT_DESIGN))
+  shuffled.pages[0]!.widgets.pop()
+  assert.ok(!sameDesign(shuffled, DEFAULT_DESIGN))
 })
 
 test('only web links can become link keys', () => {
