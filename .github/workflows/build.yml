@@ -1,0 +1,106 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows app
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run desktop:installer
+      - name: Install silently
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem desktop/dist-installer/Lovye-Setup-*.exe | Select-Object -First 1
+          Start-Process $setup.FullName -ArgumentList '/S' -Wait
+          $exe = Get-ChildItem "$env:ProgramFiles\Lovye\Lovye.exe"
+          "LOVYE_APP=$($exe.FullName)" >> $env:GITHUB_ENV
+          netsh advfirewall firewall show rule name="Lovye"
+      - name: Test the installed app end to end
+        run: npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-screenshots
+          path: e2e/shots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          path: desktop/dist-installer/Lovye-Setup-*.exe
+
+  ios:
+    name: iPhone app
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run ios:sync
+      - name: Build for iPhone without signing
+        run: xcodebuild -project ios/Lovye.xcodeproj -scheme Lovye -configuration Release -sdk iphoneos -destination generic/platform=iOS CODE_SIGNING_ALLOWED=NO -quiet build
+      - name: Build for the simulator
+        run: xcodebuild -project ios/Lovye.xcodeproj -scheme Lovye -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build -quiet build
+      - name: Test the control surface in WebKit
+        run: |
+          npx playwright install webkit
+          npm run build -w desktop
+          E2E_BROWSER=webkit npm run e2e
+      - name: Pair the native app in a simulator
+        run: |
+          device=$(xcrun simctl list devices available -j | node -e "const d=Object.values(JSON.parse(require('fs').readFileSync(0)).devices).flat().filter(x=>/^iPhone \d+/.test(x.name));console.log(d.at(-1).udid)")
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b
+          node e2e/simulator.ts build/Build/Products/Debug-iphonesimulator/Lovye.app
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-screenshots
+          path: e2e/shots
+
+  release:
+    name: Release
+    needs: [windows, ios]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: installer
+      - name: Publish the installer when the version is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="v$(node -p "require('./desktop/package.json').version")"
+          if gh release view "$version" >/dev/null 2>&1; then
+            echo "$version is already published"
+          else
+            sha256sum Lovye-Setup-*.exe > SHA256SUMS.txt
+            gh release create "$version" Lovye-Setup-*.exe SHA256SUMS.txt --title "Lövye $version" --notes-file docs/release-notes.md
+          fi
