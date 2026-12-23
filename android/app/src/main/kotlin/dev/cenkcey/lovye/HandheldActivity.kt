@@ -32,6 +32,7 @@ class HandheldActivity : Activity() {
     private lateinit var shell: Shell
     private var pendingLink: String? = null
     private var isReady = false
+    private var isLoaded = false
     private var isTyping = false
     private var cutLeft = 0
     private var cutRight = 0
@@ -127,6 +128,7 @@ class HandheldActivity : Activity() {
     }
 
     private fun tellCutout() {
+        if (!isLoaded) return
         fun room(pixels: Int) = if (pixels == 0) 0 else (pixels / resources.displayMetrics.density).toInt() + CUTOUT_ROOM
         val side = if (cutRight > cutLeft) "right" else "left"
         run(
@@ -141,6 +143,7 @@ class HandheldActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     private fun start() {
         isReady = false
+        isLoaded = false
         web = WebView(this)
         web.settings.apply {
             javaScriptEnabled = true
@@ -171,7 +174,10 @@ class HandheldActivity : Activity() {
 
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = !BundleFiles.owns(request.url)
 
-        override fun onPageFinished(view: WebView, url: String) = tellCutout()
+        override fun onPageFinished(view: WebView, url: String) {
+            isLoaded = true
+            tellCutout()
+        }
 
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
             frame.removeView(view)

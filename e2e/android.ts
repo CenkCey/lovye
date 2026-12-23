@@ -18,6 +18,8 @@ const launch = () => adb('shell', 'monkey', '-p', BUNDLE, '-c', 'android.intent.
 
 adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1')
 adb('shell', 'settings', 'put', 'secure', 'immersive_mode_confirmations', 'confirmed')
+adb('shell', 'wm', 'size', '540x1200')
+adb('shell', 'wm', 'density', '210')
 adb('install', '-r', app)
 adb('shell', 'cmd', 'overlay', 'enable', 'com.android.internal.display.cutout.emulation.tall')
 launch()
@@ -74,7 +76,7 @@ shot('android-returned')
 checkFront()
 console.log('✓ the Android app reconnected after a restart without pairing again')
 
-const [width, height] = adb('shell', 'wm', 'size').match(/(\d+)x(\d+)/)!.slice(1).map(Number).sort((a, b) => b - a) as [number, number]
+const [width, height] = adb('shell', 'wm', 'size').match(/(\d+)x(\d+)\s*$/)!.slice(1).map(Number).sort((a, b) => b - a) as [number, number]
 const steps = 9
 const density = Number(adb('shell', 'wm', 'density').match(/(\d+)\s*$/)![1]) / 160
 const top = 28 * density
@@ -90,6 +92,7 @@ await pick(3, 'android-terminal')
 const tap = (x: number, y: number) => adb('shell', 'input', 'tap', String(Math.round(x * density)), String(Math.round(y * density)))
 tap(95, height / density - 27)
 await pause(4000)
+if (!adb('shell', 'dumpsys', 'input_method').includes('mInputShown=true')) fail('the Android keyboard did not open')
 adb('shell', 'input', 'text', 'ls')
 await pause(6000)
 shot('android-typing')

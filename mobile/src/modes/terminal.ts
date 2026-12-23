@@ -5,6 +5,7 @@ import '@xterm/xterm/css/xterm.css'
 import type { TerminalInfo } from '@lovye/shared'
 import { h, themeOf } from '@lovye/ui'
 import { watchGestures } from '../gestures.ts'
+import { isAndroid } from '../native.ts'
 import type { Context, Key, Mode } from './mode.ts'
 
 const LIGHT = {
@@ -93,12 +94,14 @@ export function terminal(): Mode {
       fit = new FitAddon()
       term.loadAddon(fit)
       term.open(screen)
-      try {
-        const renderer = new WebglAddon()
-        renderer.onContextLoss(() => renderer.dispose())
-        term.loadAddon(renderer)
-      } catch {
-        term.options.customGlyphs = false
+      if (!isAndroid) {
+        try {
+          const renderer = new WebglAddon()
+          renderer.onContextLoss(() => renderer.dispose())
+          term.loadAddon(renderer)
+        } catch {
+          term.options.customGlyphs = false
+        }
       }
       let rest = 0
       const watcher = new ResizeObserver(() => {

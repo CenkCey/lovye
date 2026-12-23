@@ -4,7 +4,7 @@
 
 Windows 10 veya 11 (64 bit) gerekir.
 
-1. [Son sürüm sayfasından](https://github.com/CenkCey/lovye/releases/latest) `Lovye-Setup-1.1.0.exe` dosyasını indir ve çalıştır.
+1. [Son sürüm sayfasından](https://github.com/CenkCey/lovye/releases/latest) `Lovye-Setup-1.1.1.exe` dosyasını indir ve çalıştır.
 2. “Windows kişisel bilgisayarınızı korudu” uyarısı çıkarsa **Ek bilgi**, sonra **Yine de çalıştır**’a bas. Uyarı, dosyanın ücretli bir kod imzası taşımamasından kaynaklanır.
 3. Yönetici iznini onayla. Kurulum, özel ağlar için güvenlik duvarı iznini de ekler.
 4. Lövye açılır ve **Eşleme** bölümünde kod görünür.
@@ -40,7 +40,7 @@ iOS 17 veya üstü bir iPhone, Xcode 16 veya üstü yüklü bir Mac ve Node.js 2
 
 Android 11 veya üstü gerekir. Mac veya geliştirici hesabı gerekmez.
 
-1. Telefonda [son sürüm sayfasını](https://github.com/CenkCey/lovye/releases/latest) aç ve `Lovye-1.1.0.apk` dosyasını indir.
+1. Telefonda [son sürüm sayfasını](https://github.com/CenkCey/lovye/releases/latest) aç ve `Lovye-1.1.1.apk` dosyasını indir.
 2. Dosyaya dokun. Telefon izin isterse tarayıcın için **Bu kaynaktan izin ver**’i aç ve geri dön.
 3. **Yükle**’ye bas. Play Protect uyarı gösterirse ayrıntılardan yüklemeye devam et. Uyarı, uygulamanın Play Store’dan gelmemesindendir.
 
