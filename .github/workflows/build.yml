@@ -81,9 +81,62 @@ jobs:
           name: iphone-screenshots
           path: e2e/shots
 
+  android:
+    name: Android app
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run android:sync
+      - name: Build the APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          LOVYE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            export LOVYE_KEYSTORE="$RUNNER_TEMP/release.jks"
+          fi
+          ./android/gradlew -p android --no-daemon assembleRelease
+          cp android/app/build/outputs/apk/release/app-release.apk "Lovye-$(node -p "require('./package.json').version").apk"
+      - name: Allow hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - run: npm run build -w desktop
+      - name: Pair the app in an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: xvfb-run -a node e2e/android.ts Lovye-*.apk
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: android-screenshots
+          path: e2e/shots
+      - uses: actions/upload-artifact@v6
+        with:
+          name: apk
+          path: Lovye-*.apk
+
   release:
     name: Release
-    needs: [windows, ios]
+    needs: [windows, ios, android]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -93,7 +146,10 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           name: installer
-      - name: Publish the installer when the version is new
+      - uses: actions/download-artifact@v7
+        with:
+          name: apk
+      - name: Publish the apps when the version is new
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -101,6 +157,6 @@ jobs:
           if gh release view "$version" >/dev/null 2>&1; then
             echo "$version is already published"
           else
-            sha256sum Lovye-Setup-*.exe > SHA256SUMS.txt
-            gh release create "$version" Lovye-Setup-*.exe SHA256SUMS.txt --title "Lövye $version" --notes-file docs/release-notes.md
+            sha256sum Lovye-Setup-*.exe Lovye-*.apk > SHA256SUMS.txt
+            gh release create "$version" Lovye-Setup-*.exe Lovye-*.apk SHA256SUMS.txt --title "Lövye $version" --notes-file docs/release-notes.md
           fi
