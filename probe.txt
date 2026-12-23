@@ -1,0 +1,21 @@
+args: [-p, dev.cenkcey.lovye, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "dev.cenkcey.lovye"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="dev.cenkcey.lovye"
+data="android.intent.category.LAUNCHER"
+Downloading Electron binary...
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+✓ the Android app paired and connected as sdk_gphone64_x86_64
+args: [-p, dev.cenkcey.lovye, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "dev.cenkcey.lovye"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="dev.cenkcey.lovye"
+data="android.intent.category.LAUNCHER"
+✓ the Android app reconnected after a restart without pairing again
+✓ the surface, terminal, keyboard and live screen open on Android
