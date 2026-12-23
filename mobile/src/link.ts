@@ -85,6 +85,7 @@ export class Link {
   private pc?: RTCPeerConnection
   private control?: RTCDataChannel
   private pointer?: RTCDataChannel
+  private ticket?: string
   private attempt = 0
   private tries = 0
   private retryTimer?: ReturnType<typeof setTimeout>
@@ -133,6 +134,7 @@ export class Link {
   }
 
   use(computer: Computer | null) {
+    this.ticket = undefined
     this.computer = computer
     if (computer) void this.connect()
     else {
@@ -143,7 +145,8 @@ export class Link {
 
   async pair(ticket: PairTicket) {
     this.computer = { key: ticket.key, name: ticket.name, hosts: ticket.hosts, port: ticket.port, ice: [] }
-    await this.connect(ticket.token)
+    this.ticket = ticket.token
+    await this.connect()
   }
 
   async forget() {
@@ -170,7 +173,7 @@ export class Link {
     }, 1500)
   }
 
-  async connect(token?: string) {
+  async connect() {
     this.drop()
     const attempt = ++this.attempt
     const computer = this.computer!
@@ -194,13 +197,14 @@ export class Link {
 
     try {
       await pc.setLocalDescription(await pc.createOffer())
-      const offer = { sid: randomId(), device: await deviceName(), pair: token }
+      const offer = { sid: randomId(), device: await deviceName(), pair: this.ticket }
       const answer = await this.signal(pc, computer, offer)
       if (attempt !== this.attempt) return
       if (!answer.ok) return this.refused(answer.reason)
       await pc.setRemoteDescription({ type: 'answer', sdp: answer.sdp })
       await this.opened(control)
       if (attempt !== this.attempt) return
+      this.ticket = undefined
       this.computer = { key: computer.key, name: answer.name, hosts: answer.hosts, port: answer.port, ice: answer.ice }
       await saveComputer(this.computer)
       await this.begin(pc, control, pointer)
@@ -222,6 +226,7 @@ export class Link {
   private refused(reason: Extract<Answer, { ok: false }>['reason']) {
     this.drop()
     if (reason === 'busy') return this.lost('Bilgisayar meşgul, yeniden deneniyor.')
+    this.ticket = undefined
     this.become('rejected', reason === 'expired' ? 'Kodun süresi dolmuş. Bilgisayardaki yeni kodu tara.' : 'Bu telefon bilgisayardan kaldırılmış. Yeniden eşle.')
   }
 

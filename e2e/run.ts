@@ -142,8 +142,18 @@ try {
   })
 
   const first = await ticket()
-  await step('pairing over the local network', async () => {
+  await step('pairing over the local network after a failed first try', async () => {
+    await phone.evaluate(() => {
+      const real = window.WebSocket
+      window.WebSocket = class {
+        constructor() {
+          throw new Error('offline')
+        }
+      } as unknown as typeof WebSocket
+      setTimeout(() => (window.WebSocket = real), 1200)
+    })
     await pairWith(first)
+    await say('Bağlantı yok')
     await online()
     await phone.waitForSelector('.widget')
     await phone.waitForTimeout(Number(process.env.E2E_CHARTS ?? 4) * 1000)
