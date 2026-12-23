@@ -4,7 +4,7 @@
 
 Windows 10 veya 11 (64 bit) gerekir.
 
-1. [Son sürüm sayfasından](https://github.com/CenkCey/lovye/releases/latest) `Lovye-Setup-1.0.0.exe` dosyasını indir ve çalıştır.
+1. [Son sürüm sayfasından](https://github.com/CenkCey/lovye/releases/latest) `Lovye-Setup-1.1.0.exe` dosyasını indir ve çalıştır.
 2. “Windows kişisel bilgisayarınızı korudu” uyarısı çıkarsa **Ek bilgi**, sonra **Yine de çalıştır**’a bas. Uyarı, dosyanın ücretli bir kod imzası taşımamasından kaynaklanır.
 3. Yönetici iznini onayla. Kurulum, özel ağlar için güvenlik duvarı iznini de ekler.
 4. Lövye açılır ve **Eşleme** bölümünde kod görünür.
@@ -15,7 +15,9 @@ Pencereyi kapatınca Lövye sistem tepsisinde çalışmaya devam eder. Tamamen k
 
 > Wi‑Fi ağın Windows’ta “Ortak ağ” olarak kayıtlıysa yerel bağlantı engellenebilir. Ayarlar, Ağ ve İnternet, Wi‑Fi, ağının özellikleri bölümünden **Özel ağ**’ı seç.
 
-## 2. iPhone’a kurulum
+## 2. Telefona kurulum
+
+### iPhone
 
 iOS 17 veya üstü bir iPhone, Xcode 16 veya üstü yüklü bir Mac ve Node.js 22 veya üstü gerekir.
 
@@ -32,13 +34,23 @@ iOS 17 veya üstü bir iPhone, Xcode 16 veya üstü yüklü bir Mac ve Node.js 2
 3. iPhone’u kabloyla bağla, üstteki cihaz listesinden seç ve **Run**’a bas.
 4. İlk seferde iPhone’da Ayarlar, Gizlilik ve Güvenlik, **Geliştirici Modu**’nu açman gerekir. Ücretsiz hesap kullanıyorsan Ayarlar, Genel, **VPN ve Aygıt Yönetimi** bölümünden geliştirici hesabına güven.
 
-Ücretsiz Apple hesabıyla kurulan uygulama yedi gün çalışır, sonra Xcode’dan yeniden **Run** demek gerekir. Eşleme kaybolmaz. Ücretli geliştirici hesabında bu süre bir yıldır.
+Ücretsiz Apple hesabıyla kurulan uygulama yedi gün çalışır, sonra Xcode’dan yeniden **Run** demek gerekir. Eşleme kaybolmaz. Ücretli geliştirici hesabında bu süre bir yıldır. Ücretsiz hesap telefonda aynı anda en fazla üç uygulamaya izin verir.
+
+### Android
+
+Android 11 veya üstü gerekir. Mac veya geliştirici hesabı gerekmez.
+
+1. Telefonda [son sürüm sayfasını](https://github.com/CenkCey/lovye/releases/latest) aç ve `Lovye-1.1.0.apk` dosyasını indir.
+2. Dosyaya dokun. Telefon izin isterse tarayıcın için **Bu kaynaktan izin ver**’i aç ve geri dön.
+3. **Yükle**’ye bas. Play Protect uyarı gösterirse ayrıntılardan yüklemeye devam et. Uyarı, uygulamanın Play Store’dan gelmemesindendir.
+
+Uygulama açılıyor ama ekran bozuk görünüyorsa Play Store’dan **Android System WebView**’i güncelle. Yeni bir sürüm “uygulama yüklenemedi” diye reddedilirse eskisini kaldırıp yeniden yükle ve bir kez daha eşle.
 
 ## 3. Eşleme
 
 1. Bilgisayarda Lövye penceresini aç, soldan **Eşleme**’yi seç.
 2. Telefonda **Kodu tara**’ya dokun, kamera iznini ver ve kodu çerçeveye al.
-3. Yerel ağ iznini onayla.
+3. iPhone yerel ağ izni isterse onayla.
 
 Kod tek kullanımlıktır ve üç dakika geçerlidir. Altındaki çizgi kalan süreyi gösterir. Eşleme bir kez yapılır, sonraki açılışlarda telefon kendiliğinden bağlanır.
 
@@ -60,7 +72,7 @@ Panoyu telefondan da **Düzenle** ile değiştirebilirsin.
 
 ## 5. Telefonda kullanım
 
-Uygulama yalnızca yatay çalışır. Soldaki cam sütundan mod seçersin. Sağdaki çubuk ve altındaki düğme bulunduğun moda göre iş yapar. Alttaki tuşlar da moda özeldir, yana kaydırınca devamı gelir.
+Uygulama yalnızca yatay çalışır. Mod çubuğu, kamera çentiğinin karşısındaki kısa kenardadır. Telefonu ters çevirince o da taraf değiştirir. Sağdaki kaydırma çubuğu ve altındaki düğme bulunduğun moda göre iş yapar. Alttaki tuşlar da moda özeldir, yana kaydırınca devamı gelir.
 
 | Mod | Çubuk | Ana düğme |
 | --- | --- | --- |
@@ -73,7 +85,7 @@ Uygulama yalnızca yatay çalışır. Soldaki cam sütundan mod seçersin. Sağd
 | Ses | Düzeyi değiştirir | Çalar, duraklatır |
 | Sistem | İşlem seçer | İşlemi sonlandırır, iki kez basmak gerekir |
 
-**Pano.** Tasarladığın sayfa. Ses ve parlaklık widget’larını parmağınla sürükle, grafiğe dokununca o andaki değeri gör.
+**Pano.** Tasarladığın sayfa. Sağ alttaki **Düzenle** ile telefonda da değiştirirsin. Ses ve parlaklık widget’larını parmağınla sürükle, grafiğe dokununca o andaki değeri gör.
 
 **Yüzey.** İki parmakla dokunmak sağ tık, sürüklemek kaydırmadır. İki parmağı açıp kapatmak sayfayı yakınlaştırır. Çift dokunup sürüklersen taşır. Üç parmakla yukarı görev görünümü, aşağı masaüstü, yana masaüstü değiştirmedir.
 
@@ -85,17 +97,17 @@ Uygulama yalnızca yatay çalışır. Soldaki cam sütundan mod seçersin. Sağd
 
 **Pencere.** **Görüntüle** yalnızca o pencereyi Ekran modunda açar. **Uygulama başlat** Başlat menüsündeki her şeyi arar.
 
-**Dosya.** **Telefondan gönder** dosyayı açık klasöre kaydeder. Silinenler Geri Dönüşüm Kutusu’na gider. **Panoya ekle** seçili öğeyi panoda bir tuş yapar.
+**Dosya.** **Telefondan gönder** dosyayı açık klasöre kaydeder. İndirdiğin dosya iPhone’da paylaşım menüsünde açılır, Android’de İndirilenler içindeki Lövye klasörüne kaydedilir. Silinenler Geri Dönüşüm Kutusu’na gider. **Panoya ekle** seçili öğeyi panoda bir tuş yapar.
 
 **Ses.** **Uygulamalar** her uygulamanın sesini ayrı ayarlar. **Parlaklık** dizüstü ekranını ve DDC/CI destekleyen monitörleri kontrol eder. Çalan parçanın adı ve kapağı görünür.
 
 **Sistem.** **Güç anahtarları** iki adımlıdır. Birine dokun, 3,5 saniye içinde kırmızıya dönen düğmeye yeniden bas.
 
-Sağ üstteki bilgisayar adına dokununca **Görünüm**, bilgisayar değiştirme, Face ID kilidi ve bilgisayarı unutma seçenekleri açılır.
+Alttaki bilgisayar adına dokununca **Görünüm**, bilgisayar değiştirme, Face ID kilidi (Android’de ekran kilidi) ve bilgisayarı unutma seçenekleri açılır.
 
 ## 6. Wi‑Fi dışından bağlanma
 
-**Ayarlar**’da **Wi‑Fi dışından erişim** açıksa ayrıca bir ayar gerekmez. Bilgisayarın açık, internete bağlı ve Lövye’nin çalışıyor olması yeterli. Telefonun üst satırında “İnternet” yazar. Bilgisayarı iPhone’un kişisel erişim noktasına bağladığında da çalışır.
+**Ayarlar**’da **Wi‑Fi dışından erişim** açıksa ayrıca bir ayar gerekmez. Bilgisayarın açık, internete bağlı ve Lövye’nin çalışıyor olması yeterli. Telefonda bilgisayar adının altında “İnternet” yazar. Bilgisayarı telefonun erişim noktasına bağladığında da çalışır.
 
 ### Zor ağlar
 
@@ -129,4 +141,4 @@ Kapalı veya uykudaki bilgisayarı uzaktan açmak mümkün değildir. Uzaktan ku
 
 ## 9. Güvenlik
 
-Eşlenmiş telefon, bilgisayarın başında oturan biriyle aynı yetkiye sahiptir. Telefonunu kaybedersen Windows penceresinde **Eşleme**’den **Kaldır**’a iki kez bas, bağlantısı o anda kesilir. Telefonda Face ID kilidini açmanı öneririm.
+Eşlenmiş telefon, bilgisayarın başında oturan biriyle aynı yetkiye sahiptir. Telefonunu kaybedersen Windows penceresinde **Eşleme**’den **Kaldır**’a iki kez bas, bağlantısı o anda kesilir. Telefonda Face ID kilidini veya ekran kilidini açmanı öneririm.

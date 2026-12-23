@@ -111,7 +111,7 @@ async function start() {
     const known = store.devices.find((d) => d.key === key)
     if (pair && pairing.redeem(pair)) {
       const others = store.devices.filter((d) => d.key !== key)
-      const label = name.trim().slice(0, 40) || 'iPhone'
+      const label = name.trim().slice(0, 40) || 'Telefon'
       store.update({ devices: [...others, { key, name: label, added: Date.now(), seen: Date.now() }] })
       renew()
       return { ok: true }

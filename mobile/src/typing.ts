@@ -1,4 +1,5 @@
 import { h } from '@lovye/ui'
+import { isAndroid } from './native.ts'
 
 const PAD = '\u200b'.repeat(24)
 
@@ -23,7 +24,7 @@ export class Typing {
     this.element = h('textarea', { className: 'typing', autocapitalize: 'none', autocomplete: 'off', spellcheck: false, aria: { label: 'Bilgisayara yaz' } })
     this.element.setAttribute('autocorrect', 'off')
     this.element.addEventListener('input', (event) => {
-      if (!(event as InputEvent).isComposing) this.read()
+      if (isAndroid || !(event as InputEvent).isComposing) this.read()
     })
     this.element.addEventListener('compositionend', () => this.read())
     this.element.addEventListener('blur', () => this.hide())

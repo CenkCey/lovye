@@ -2,6 +2,14 @@ node_modules/
 dist/
 dist-installer/
 ios/Web/
+android/app/src/main/assets/
+android/**/build/
+android/.gradle/
+android/.kotlin/
+android/.idea/
+android/local.properties
+*.jks
+*.keystore
 e2e/shots/
 xcuserdata/
 *.xcuserstate

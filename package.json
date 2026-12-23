@@ -1,6 +1,6 @@
 {
   "name": "lovye",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "license": "MIT",
   "author": "CenkCey",
@@ -22,8 +22,9 @@
     "desktop": "npm run start -w desktop",
     "desktop:installer": "npm run dist -w desktop",
     "mobile": "npm run dev -w mobile",
-    "ios": "npm run build -w mobile && node scripts/sync-ios.mjs && open ios/Lovye.xcodeproj",
-    "ios:sync": "npm run build -w mobile && node scripts/sync-ios.mjs"
+    "ios": "npm run build -w mobile && node scripts/sync-phone.mjs ios && open ios/Lovye.xcodeproj",
+    "ios:sync": "npm run build -w mobile && node scripts/sync-phone.mjs ios",
+    "android:sync": "npm run build -w mobile && node scripts/sync-phone.mjs android"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

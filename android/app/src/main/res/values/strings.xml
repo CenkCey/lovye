@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lövye</string>
+    <string name="scan_hint">Bilgisayardaki kodu çerçeveye al</string>
+    <string name="unlock_reason">Bilgisayarının kumandasını açmak için</string>
+    <string name="saved">İndirilenler, Lövye klasörüne kaydedildi</string>
+    <string name="ok">Tamam</string>
+    <string name="cancel">Vazgeç</string>
+    <string name="unknown_request">Bilinmeyen istek.</string>
+    <string name="transfer_failed">Dosya telefona yazılamadı.</string>
+</resources>

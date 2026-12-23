@@ -44,6 +44,24 @@ final class HandheldController: UIViewController, WKNavigationDelegate, WKUIDele
         NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
             UIApplication.shared.isIdleTimerDisabled = true
         }
+        NotificationCenter.default.addObserver(forName: UIDevice.orientationDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { self?.tellIslandSide() }
+        }
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        tellIslandSide()
+    }
+
+    private func tellIslandSide() {
+        guard let orientation = view.window?.windowScene?.effectiveGeometry.interfaceOrientation, orientation.isLandscape else { return }
+        let side = orientation == .landscapeRight ? "left" : "right"
+        webView.evaluateJavaScript("document.documentElement.dataset.island = '\(side)'")
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        tellIslandSide()
     }
 
     func open(_ url: URL) {

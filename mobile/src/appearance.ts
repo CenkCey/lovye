@@ -14,7 +14,7 @@ export function appearance(link: Link): HTMLElement {
   }
   const draw = () => {
     const { look } = link.design
-    const names = [['labels', 'Tuş adları'], ['immersive', 'Üst satırı gizle'], ['performance', 'Sade ve hızlı']] as const
+    const names = [['labels', 'Tuş adları'], ['immersive', 'Bilgisayar adını gizle'], ['performance', 'Sade ve hızlı']] as const
     element.replaceChildren(
       h('div', { className: 'themes', role: 'radiogroup', aria: { label: 'Tema' } },
         ...THEMES.map((t) => h('button', { type: 'button', role: 'radio', aria: { checked: String(t.id === look.theme) }, style: `background: ${wallpaper(t)}; color: ${t.ink}`, onclick: () => change({ theme: t.id }) }, t.name))),

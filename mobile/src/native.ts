@@ -6,6 +6,8 @@ interface Shell {
 
 declare global {
   interface Window {
+    lovyeAndroid?: { post(id: number, message: string): void }
+    lovyeReply?(id: number, value: unknown, problem: string | null): void
     webkit?: { messageHandlers?: { lovye?: Shell } }
   }
 }
@@ -20,7 +22,26 @@ export interface Computer {
   ice: IceServer[]
 }
 
-const shell = window.webkit?.messageHandlers?.lovye
+function androidShell(bridge: NonNullable<Window['lovyeAndroid']>): Shell {
+  const waiting = new Map<number, { resolve(value: unknown): void; reject(problem: Error): void }>()
+  let last = 0
+  window.lovyeReply = (id, value, problem) => {
+    const call = waiting.get(id)
+    waiting.delete(id)
+    if (problem === null) call?.resolve(value)
+    else call?.reject(new Error(problem))
+  }
+  return {
+    postMessage: (message) =>
+      new Promise((resolve, reject) => {
+        waiting.set(++last, { resolve, reject })
+        bridge.post(last, JSON.stringify(message))
+      }),
+  }
+}
+
+export const isAndroid = window.lovyeAndroid !== undefined
+const shell = window.lovyeAndroid ? androidShell(window.lovyeAndroid) : window.webkit?.messageHandlers?.lovye
 export const isNative = shell !== undefined
 
 const ask = <T>(name: string, data: Record<string, unknown> = {}): Promise<T> => shell!.postMessage({ name, ...data }) as Promise<T>

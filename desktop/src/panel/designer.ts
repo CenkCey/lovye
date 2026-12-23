@@ -46,7 +46,7 @@ export class Designer {
       page: () => this.drawTabs(),
       feel: () => undefined,
     })
-    this.frame.append(this.rail, this.board.element)
+    this.frame.append(this.board.element, this.rail)
     const gallery = h('div', { className: 'gallery' }, ...WIDGET_KINDS.map((kind) => h('button', { type: 'button', className: 'glass', onclick: () => this.add(kind) }, icon(WIDGET_ICONS[kind]), WIDGET_NAMES[kind])))
     const stand = h('div', { className: 'stand' }, this.frame)
     new ResizeObserver(() => {
@@ -242,7 +242,7 @@ export class Designer {
         ...THEMES.map((t) => h('button', { type: 'button', role: 'radio', aria: { checked: String(t.id === look.theme) }, style: `background: ${wallpaper(t)}; color: ${t.ink}`, onclick: () => this.look({ theme: t.id }) }, t.name))),
       this.choice('Cam', GLASS_IDS, glassNames, look.glass, (glass) => this.look({ glass })),
       toggle('Tuş adları', look.labels, (labels) => this.look({ labels })),
-      toggle('Üst satırı gizle', look.immersive, (immersive) => this.look({ immersive })),
+      toggle('Bilgisayar adını gizle', look.immersive, (immersive) => this.look({ immersive })),
       toggle('Sade ve hızlı', look.performance, (performance) => this.look({ performance })),
       h('h3', {}, 'Modlar'),
       h('div', { className: 'modes' }, ...ordered.map((mode) => {

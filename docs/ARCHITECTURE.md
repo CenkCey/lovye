@@ -8,7 +8,7 @@ The Windows app has three parts:
 - **Engine** (`desktop/src/engine`) is a hidden, sandboxed Chromium window. It holds the WebRTC sessions, because Chromium brings screen capture, video encoding and congestion control with it. It reaches the main process only through the functions in its preload script.
 - **Panel** (`desktop/src/panel`) is the visible window for pairing, design and settings. Closing it leaves the app in the system tray.
 
-The phone app is a web interface inside a Swift shell. The shell serves the bundled files from a private URL scheme and offers a short list of native functions: camera, keychain, haptics, Face ID, clipboard and share sheet.
+The phone app is a web interface inside a thin native shell, Swift on iOS and Kotlin on Android. The shell serves the bundled files from inside the app, tells the interface which side the camera cutout is on, and offers a short list of native functions: camera, keychain, haptics, device unlock, clipboard and saving files.
 
 ## Finding each other
 
@@ -16,7 +16,7 @@ The phone builds one WebRTC offer and sends it along several paths at the same t
 
 | Path | Works when |
 | --- | --- |
-| `ws://<address>:47800/signal` for each known address and `<name>.local` | Same Wi‑Fi, iPhone hotspot, or a private network such as Tailscale |
+| `ws://<address>:47800/signal` for each known address and `<name>.local` | Same Wi‑Fi, phone hotspot, or a private network such as Tailscale |
 | Three public MQTT brokers over TLS | Both sides have internet |
 
 Each copy is sealed separately, but all carry the same session ID. The PC answers every copy with the same answer, so the first path to respond wins and the others are harmless. The PC sends its current addresses with each answer, and the phone stores them for next time.

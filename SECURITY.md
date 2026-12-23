@@ -10,11 +10,11 @@ Everything the signed-in Windows user can do: type, open a terminal, read and wr
 
 ## How access is protected
 
-- **Keys.** The PC and each phone have an X25519 key pair. The phone keeps its key in the iOS keychain, readable only while that device is unlocked. The PC encrypts its key with Windows DPAPI for the current user.
+- **Keys.** The PC and each phone have an X25519 key pair. An iPhone keeps its key in the iOS keychain, readable only while that device is unlocked. An Android phone encrypts it with a key held in the Android Keystore. The PC encrypts its key with Windows DPAPI for the current user.
 - **Pairing.** The QR code holds a random 144-bit token. It works once, expires after three minutes, and is cancelled after five wrong guesses.
 - **Connecting.** Every offer and answer is sealed with `Noise_IK_25519_ChaChaPoly_SHA256`. The WebRTC certificate fingerprints travel inside, so nobody in between can swap them. An unknown phone is refused before a connection is opened.
 - **Data.** Control data, files and video are encrypted by WebRTC with DTLS and SRTP.
-- **Lock.** The phone app can ask for Face ID.
+- **Lock.** The phone app can ask for Face ID, or for a fingerprint or screen lock on Android.
 
 The handshake is a small implementation on top of the `noble` primitives. It is tested byte for byte against an independent Noise library, but it has not had a professional audit.
 

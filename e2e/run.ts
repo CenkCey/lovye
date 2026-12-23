@@ -94,6 +94,8 @@ await device.addInitScript(() => {
   if ('devicePixelContentBoxSize' in ResizeObserverEntry.prototype) Reflect.deleteProperty(ResizeObserverEntry.prototype, 'devicePixelContentBoxSize')
 })
 const phone: Page = await device.newPage()
+if (!isWebKit) await (await device.newCDPSession(phone)).send('Emulation.setSafeAreaInsetsOverride', { insets: { left: 59, right: 59, bottom: 21 } })
+await device.addInitScript(() => document.addEventListener('DOMContentLoaded', () => (document.documentElement.dataset.island = 'left')))
 phone.on('pageerror', (error) => console.error('page error:', error.message))
 const prompts: string[] = []
 phone.on('dialog', (dialog) => (prompts.length ? dialog.accept(prompts.shift()) : dialog.dismiss()))
@@ -146,6 +148,9 @@ try {
     await phone.waitForSelector('.widget')
     await phone.waitForTimeout(Number(process.env.E2E_CHARTS ?? 4) * 1000)
     await shot('02-home')
+    await phone.evaluate(() => (document.documentElement.dataset.island = 'right'))
+    await shot('02-home-flipped')
+    await phone.evaluate(() => (document.documentElement.dataset.island = 'left'))
     await phone.click('.dots button:nth-child(2)')
     await phone.waitForTimeout(isWindows ? 3000 : 900)
     await shot('02-home-media')

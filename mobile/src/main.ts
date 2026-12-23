@@ -8,7 +8,7 @@ import { applyLook, h, type Source } from '@lovye/ui'
 import { Flow } from './flow.ts'
 import { leagueCard } from './league-card.ts'
 import { Link } from './link.ts'
-import { feel, isNative, loadComputers, loadIdentity, loadLock, reportProblems, saveLock, scanCode, unlock, waitingLink } from './native.ts'
+import { feel, isAndroid, isNative, loadComputers, loadIdentity, loadLock, reportProblems, saveLock, scanCode, unlock, waitingLink } from './native.ts'
 import { Rail } from './rail.ts'
 import { Typing } from './typing.ts'
 import type { Context, Key, Mode } from './modes/mode.ts'
@@ -35,9 +35,7 @@ const modes: Mode[] = [home(), surface(), keyboard(), terminal(), screen(), wind
 const app = document.querySelector<HTMLElement>('#app')!
 const place = h('b', {})
 const signal = h('span', {})
-const title = h('h2', {})
-const status = h('button', { type: 'button', className: 'status' }, h('i', {}), place, signal)
-const head = h('header', { className: 'head' }, title, status)
+const status = h('button', { type: 'button', className: 'status glass' }, h('i', {}), place, signal)
 const stage = h('section', { className: 'stage' })
 const keys = h('nav', { className: 'strip', aria: { label: 'Mod tuşları' } })
 const toast = h('p', { className: 'toast', role: 'status' })
@@ -106,12 +104,14 @@ function setKeys(list: Key[]) {
     }),
   )
   keys.scrollLeft = scrollLeft
+  app.classList.toggle('busy', list.length > 1)
 }
 
 const rail = new Rail((mode) => {
   isMenu = false
   context.go(mode)
 })
+const foot = h('footer', { className: 'foot' }, keys, status)
 const flow = new Flow({
   onTurn: (steps) => active?.turn(active.rising ? -steps : steps),
   onHub: (down) => active?.hub(down),
@@ -129,7 +129,6 @@ function show() {
   leave()
   keys.scrollLeft = 0
   const mode = modes.find((m) => m.name === current)!
-  title.textContent = mode.name
   stage.dataset.mode = mode.name
   app.dataset.view = mode.still ? 'still' : 'mode'
   flow.setStep(mode.step ?? 16)
@@ -140,7 +139,6 @@ function show() {
 
 function notice(heading: string, detail: string, action: string, run: () => void, extra: Key[] = []) {
   leave()
-  title.textContent = ''
   stage.dataset.mode = 'notice'
   app.dataset.view = 'notice'
   stage.append(h('div', { className: 'notice glass' }, h('h1', {}, heading), h('p', {}, detail), action ? h('button', { type: 'button', className: 'primary', onclick: () => (feel('press'), run()) }, action) : null))
@@ -192,7 +190,7 @@ function menu() {
         stage.replaceChildren(appearance(link))
       } },
       { label: 'Bilgisayar değiştir', press: () => void switchComputer() },
-      ...(isNative ? [{ label: 'Face ID kilidi', pressed: hasLock, press: async () => {
+      ...(isNative ? [{ label: isAndroid ? 'Ekran kilidi' : 'Face ID kilidi', pressed: hasLock, press: async () => {
         if (!(await unlock())) return
         hasLock = !hasLock
         await saveLock(hasLock)
@@ -271,7 +269,7 @@ viewport?.addEventListener('scroll', fit)
 fit()
 
 document.addEventListener('contextmenu', (event) => event.preventDefault())
-app.append(rail.element, head, stage, keys, flow.element, typing.element, toast, leagueCard(link), h('p', { className: 'turn' }, 'Telefonu yan çevir'))
+app.append(stage, foot, flow.element, rail.element, typing.element, toast, leagueCard(link), h('p', { className: 'turn' }, 'Telefonu yan çevir'))
 rail.show(link.design.look.modes, current)
 link.use((await loadComputers())[0] ?? null)
 window.lovyeOpen = (code) => void pairWith(code)
