@@ -1,0 +1,71 @@
+Android app	Run npm run android:sync	2026-12-23T01:14:40.7312305Z ✓ 2278 modules transformed.
+Android app	Run npm run android:sync	2026-12-23T01:14:40.8260344Z ^[[32m✓ built in 198ms^[[39m
+Android app	Build the APK	2026-12-23T01:15:26.5132728Z > Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Android app	Pair the app in an emulator	2026-12-23T01:16:05.9005633Z   emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+Android app	Pair the app in an emulator	2026-12-23T01:16:05.9450811Z emulator options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+Android app	Pair the app in an emulator	2026-12-23T01:16:49.6397277Z [command]/usr/bin/sh -c \/usr/local/lib/android/sdk/emulator/emulator -port 5554 -avd test -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim &
+Android app	Pair the app in an emulator	2026-12-23T01:16:50.2931186Z INFO         | startOpenglesRendererImpl: gpu info
+Android app	Pair the app in an emulator	2026-12-23T01:18:08.8850866Z ✓ the Android app paired and connected as sdk_gphone64_x86_64
+Android app	Pair the app in an emulator	2026-12-23T01:18:41.8997977Z ✓ the Android app reconnected after a restart without pairing again
+Android app	Pair the app in an emulator	2026-12-23T01:19:21.8491626Z ✓ the surface, terminal, keyboard and live screen open on Android
+Android app	Post Run actions/setup-node@v5	2026-12-23T01:19:28.7926905Z (node:3997) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+iPhone app	Run actions/setup-node@v5	2026-12-23T01:14:10.2721340Z (node:1126) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+iPhone app	Run npm run ios:sync	2026-12-23T01:14:36.9695000Z ✓ 2278 modules transformed.
+iPhone app	Run npm run ios:sync	2026-12-23T01:14:37.3011550Z ^[[32m✓ built in 740ms^[[39m
+iPhone app	Test the control surface in WebKit	2026-12-23T01:17:30.2597540Z ✓ an unpaired phone asks for a code (3179 ms)
+iPhone app	Test the control surface in WebKit	2026-12-23T01:17:32.7906880Z ✓ a forged ticket is refused (1086 ms)
+iPhone app	Test the control surface in WebKit	2026-12-23T01:17:42.5801240Z ✓ pairing over the local network after a failed first try (9719 ms)
+iPhone app	Test the control surface in WebKit	2026-12-23T01:17:52.4135390Z ✓ a design made on the computer appears on the phone (9821 ms)
+iPhone app	Test the control surface in WebKit	2026-12-23T01:17:55.2697990Z ✓ keys can be added and removed on the phone (2900 ms)
+iPhone app	Test the control surface in WebKit	2026-12-23T01:18:01.0677070Z ✓ a League match can be accepted from the phone (5738 ms)
+iPhone app	Test the control surface in WebKit	2026-12-23T01:18:03.0731150Z ✓ a used ticket cannot pair a second phone (1973 ms)
+iPhone app	Test the control surface in WebKit	2026-12-23T01:18:03.4183470Z ✓ the panel lists the phone as connected (394 ms)
+iPhone app	Test the control surface in WebKit	2026-12-23T01:18:04.8430340Z ✓ the surface moves the real cursor (1389 ms)
+iPhone app	Test the control surface in WebKit	2026-12-23T01:18:11.1030610Z ✓ the terminal runs a command and shows Turkish text (6335 ms)
+iPhone app	Test the control surface in WebKit	2026-12-23T01:18:16.4944200Z   video {"width":1920,"height":1080,"frames":77}
+iPhone app	Test the control surface in WebKit	2026-12-23T01:18:20.1307420Z ✓ the screen arrives as live video (9013 ms)
+iPhone app	Test the control surface in WebKit	2026-12-23T01:18:23.9895050Z ✓ open windows are listed (3840 ms)
+iPhone app	Test the control surface in WebKit	2026-12-23T01:18:25.9632480Z ✓ clipboard history and signature reach the computer (1974 ms)
+iPhone app	Test the control surface in WebKit	2026-12-23T01:18:26.9808200Z ✓ applications are listed (1008 ms)
+iPhone app	Test the control surface in WebKit	2026-12-23T01:18:40.4363550Z ✓ files travel both ways without a changed byte (13481 ms)
+iPhone app	Test the control surface in WebKit	2026-12-23T01:18:43.9790670Z   volume 42 -> 72
+iPhone app	Test the control surface in WebKit	2026-12-23T01:18:43.9824530Z ✓ the slider changes the volume (3453 ms)
+iPhone app	Test the control surface in WebKit	2026-12-23T01:18:46.4903730Z ✓ the mixer and brightness screens open (2567 ms)
+iPhone app	Test the control surface in WebKit	2026-12-23T01:18:50.4743880Z   gpu 0.33, memory 0.822, down 1125089,454501,432577, up 318563,280264,240369
+iPhone app	Test the control surface in WebKit	2026-12-23T01:18:50.4751550Z ✓ load and network traffic are measured (4013 ms)
+iPhone app	Test the control surface in WebKit	2026-12-23T01:18:55.0203450Z ✓ gauges and processes update (4543 ms)
+iPhone app	Test the control surface in WebKit	2026-12-23T01:18:56.7845240Z ✓ the theme can be changed (1763 ms)
+iPhone app	Test the control surface in WebKit	2026-12-23T01:18:57.5041170Z ✓ a lost connection returns by itself through the broker (653 ms)
+iPhone app	Test the control surface in WebKit	2026-12-23T01:18:59.1874370Z ✓ a removed phone is cut off at once (1596 ms)
+iPhone app	Test the control surface in WebKit	2026-12-23T01:18:59.2896290Z 22 steps passed
+iPhone app	Pair the native app in a simulator	2026-12-23T01:29:35.3447180Z ✓ the iOS app paired and connected as iPhone 16 Plus
+iPhone app	Pair the native app in a simulator	2026-12-23T01:30:12.2892340Z ✓ the iOS app reconnected after a restart without pairing again
+Windows app	Run actions/setup-node@v5	2026-12-23T01:14:35.0350779Z (node:9948) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Windows app	Run npm test	2026-12-23T01:14:51.8610782Z ✔ every video codec gets the start bitrate and audio is untouched (0.9824ms)
+Windows app	Test the installed app end to end	2026-12-23T01:15:55.8358823Z ✓ an unpaired phone asks for a code (936 ms)
+Windows app	Test the installed app end to end	2026-12-23T01:15:57.0393951Z ✓ a forged ticket is refused (216 ms)
+Windows app	Test the installed app end to end	2026-12-23T01:16:07.7930574Z ✓ pairing over the local network after a failed first try (10748 ms)
+Windows app	Test the installed app end to end	2026-12-23T01:16:15.3219952Z ✓ a design made on the computer appears on the phone (7529 ms)
+Windows app	Test the installed app end to end	2026-12-23T01:16:18.9061715Z ✓ keys can be added and removed on the phone (3584 ms)
+Windows app	Test the installed app end to end	2026-12-23T01:16:24.4309134Z ✓ a League match can be accepted from the phone (5525 ms)
+Windows app	Test the installed app end to end	2026-12-23T01:16:24.8523970Z ✓ a used ticket cannot pair a second phone (421 ms)
+Windows app	Test the installed app end to end	2026-12-23T01:16:25.0299187Z ✓ the panel lists the phone as connected (177 ms)
+Windows app	Test the installed app end to end	2026-12-23T01:16:26.3781975Z ✓ the surface moves the real cursor (1348 ms)
+Windows app	Test the installed app end to end	2026-12-23T01:16:38.5925827Z ✓ the terminal runs a command and shows Turkish text (12214 ms)
+Windows app	Test the installed app end to end	2026-12-23T01:16:42.2639453Z   video {"width":1024,"height":768,"frames":103}
+Windows app	Test the installed app end to end	2026-12-23T01:16:44.1089173Z ✓ the screen arrives as live video (5516 ms)
+Windows app	Test the installed app end to end	2026-12-23T01:16:51.4185671Z ✓ open windows are listed (7309 ms)
+Windows app	Test the installed app end to end	2026-12-23T01:16:55.0103849Z ✓ typing on the phone reaches Notepad (3592 ms)
+Windows app	Test the installed app end to end	2026-12-23T01:16:56.9695912Z ✓ clipboard history and signature reach the computer (1959 ms)
+Windows app	Test the installed app end to end	2026-12-23T01:16:57.6702086Z ✓ applications are listed (701 ms)
+Windows app	Test the installed app end to end	2026-12-23T01:17:05.7213718Z ✓ files travel both ways without a changed byte (8051 ms)
+Windows app	Test the installed app end to end	2026-12-23T01:17:07.5781058Z   volume Ses -> Ses
+Windows app	Test the installed app end to end	2026-12-23T01:17:07.5781687Z ✓ the slider changes the volume (1857 ms)
+Windows app	Test the installed app end to end	2026-12-23T01:17:14.2623800Z ✓ the mixer and brightness screens open (6684 ms)
+Windows app	Test the installed app end to end	2026-12-23T01:17:18.2698105Z   gpu 0.002, memory 0.234, down 5600,0,134, up 5906,0,142
+Windows app	Test the installed app end to end	2026-12-23T01:17:18.2698804Z ✓ load and network traffic are measured (4007 ms)
+Windows app	Test the installed app end to end	2026-12-23T01:17:22.2202964Z ✓ gauges and processes update (3950 ms)
+Windows app	Test the installed app end to end	2026-12-23T01:17:23.1308111Z ✓ the theme can be changed (910 ms)
+Windows app	Test the installed app end to end	2026-12-23T01:17:23.5145115Z ✓ a lost connection returns by itself through the broker (384 ms)
+Windows app	Test the installed app end to end	2026-12-23T01:17:24.3916662Z ✓ a removed phone is cut off at once (877 ms)
+Windows app	Test the installed app end to end	2026-12-23T01:17:24.3917191Z 23 steps passed

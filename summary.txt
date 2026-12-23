@@ -1,0 +1,19 @@
+
+✓ main Build · 51216267542
+Triggered via workflow_dispatch about 19 minutes ago
+
+JOBS
+✓ Android app in 5m20s (ID 158194929292)
+✓ iPhone app in 18m31s (ID 158194929845)
+✓ Windows app in 3m9s (ID 158194929884)
+✓ Release in 21s (ID 158205215723)
+
+ARTIFACTS
+iphone-screenshots
+apk
+windows-screenshots
+installer
+android-screenshots
+
+For more information about a job, try: gh run view --job=<job-id>
+View this run on GitHub: https://github.com/CenkCey/lovye/actions/runs/51216267542
